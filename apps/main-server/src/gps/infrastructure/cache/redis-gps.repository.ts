@@ -1,0 +1,33 @@
+import { Inject, Injectable } from '@nestjs/common';
+import Redis from 'ioredis';
+import { GeoJsonPoint, GpsPingDto } from '@app/domain';
+import { IGpsRealtimeRepository } from '../../domain/repositories/gps-realtime.repository';
+
+@Injectable()
+export class RedisGpsRepository implements IGpsRealtimeRepository {
+  constructor(@Inject('REDIS_CLIENT') private readonly redis: Redis) {}
+
+  async ping(dto: GpsPingDto): Promise<void> {
+    const payload = JSON.stringify({ lat: dto.lat, lng: dto.lng, accuracy: dto.accuracy, timestamp: dto.timestamp });
+    const posKey    = `vehicle:${dto.vehicleId}:position`;
+    const bufferKey = `vehicle:${dto.vehicleId}:buffer`;
+    await this.redis.set(posKey, payload, 'EX', 3600);
+    await this.redis.lpush(bufferKey, payload);
+    await this.redis.expire(bufferKey, 3600);
+  }
+
+  async getLive(): Promise<Record<string, GeoJsonPoint>> {
+    const keys = await this.redis.keys('vehicle:*:position');
+    if (keys.length === 0) return {};
+    const values = await this.redis.mget(...keys);
+    const result: Record<string, GeoJsonPoint> = {};
+    keys.forEach((key, i) => {
+      const raw = values[i];
+      if (!raw) return;
+      const { lat, lng } = JSON.parse(raw) as { lat: number; lng: number };
+      const vehicleId = key.split(':')[1];
+      result[vehicleId] = { type: 'Point', coordinates: [lng, lat] };
+    });
+    return result;
+  }
+}
