@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import Redis from 'ioredis';
-import { GeoJsonPoint, GpsPingDto } from '@app/domain';
+import { GeoJsonPoint, GpsPingDto, RawPing } from '@app/domain';
 import { IGpsRealtimeRepository } from '../../domain/repositories/gps-realtime.repository';
 
 @Injectable()
@@ -35,5 +35,23 @@ export class RedisGpsRepository implements IGpsRealtimeRepository {
       result[vehicleId] = { type: 'Point', coordinates: [lng, lat] };
     });
     return result;
+  }
+
+  async getBufferedVehicleIds(): Promise<string[]> {
+    const keys = await this.redis.keys('vehicle:*:buffer');
+    return keys.map(k => k.split(':')[1]);
+  }
+
+  async snapshotBuffer(vehicleId: string): Promise<{ count: number; pings: RawPing[] }> {
+    const key = `vehicle:${vehicleId}:buffer`;
+    const count = await this.redis.llen(key);
+    if (count === 0) return { count: 0, pings: [] };
+    const raw = await this.redis.lrange(key, 0, count - 1);
+    const pings = raw.map(r => JSON.parse(r) as RawPing);
+    return { count, pings };
+  }
+
+  async trimBuffer(vehicleId: string, count: number): Promise<void> {
+    await this.redis.ltrim(`vehicle:${vehicleId}:buffer`, count, -1);
   }
 }
