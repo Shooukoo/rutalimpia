@@ -33,10 +33,10 @@ const supabase_module_1 = __webpack_require__(7);
 const redis_module_1 = __webpack_require__(9);
 const users_module_1 = __webpack_require__(11);
 const vehicles_module_1 = __webpack_require__(15);
-const routes_module_1 = __webpack_require__(19);
-const schedules_module_1 = __webpack_require__(23);
-const collections_module_1 = __webpack_require__(27);
-const gps_module_1 = __webpack_require__(31);
+const routes_module_1 = __webpack_require__(41);
+const schedules_module_1 = __webpack_require__(45);
+const collections_module_1 = __webpack_require__(49);
+const gps_module_1 = __webpack_require__(53);
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -320,12 +320,18 @@ exports.VehiclesModule = void 0;
 const common_1 = __webpack_require__(4);
 const vehicle_repository_1 = __webpack_require__(16);
 const supabase_vehicle_repository_1 = __webpack_require__(17);
+const create_vehicle_use_case_1 = __webpack_require__(19);
+const vehicles_controller_1 = __webpack_require__(20);
 let VehiclesModule = class VehiclesModule {
 };
 exports.VehiclesModule = VehiclesModule;
 exports.VehiclesModule = VehiclesModule = __decorate([
     (0, common_1.Module)({
-        providers: [{ provide: vehicle_repository_1.VEHICLE_REPOSITORY, useClass: supabase_vehicle_repository_1.SupabaseVehicleRepository }],
+        controllers: [vehicles_controller_1.VehiclesController],
+        providers: [
+            { provide: vehicle_repository_1.VEHICLE_REPOSITORY, useClass: supabase_vehicle_repository_1.SupabaseVehicleRepository },
+            create_vehicle_use_case_1.CreateVehicleUseCase,
+        ],
         exports: [vehicle_repository_1.VEHICLE_REPOSITORY],
     })
 ], VehiclesModule);
@@ -468,11 +474,400 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.CreateVehicleUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const vehicle_repository_1 = __webpack_require__(16);
+let CreateVehicleUseCase = class CreateVehicleUseCase {
+    vehicleRepo;
+    constructor(vehicleRepo) {
+        this.vehicleRepo = vehicleRepo;
+    }
+    async execute(dto) {
+        return this.vehicleRepo.create(dto);
+    }
+};
+exports.CreateVehicleUseCase = CreateVehicleUseCase;
+exports.CreateVehicleUseCase = CreateVehicleUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(vehicle_repository_1.VEHICLE_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], CreateVehicleUseCase);
+
+
+/***/ }),
+/* 20 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+var _a, _b;
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.VehiclesController = void 0;
+const common_1 = __webpack_require__(4);
+const microservices_1 = __webpack_require__(2);
+const contracts_1 = __webpack_require__(21);
+const domain_1 = __webpack_require__(28);
+const create_vehicle_use_case_1 = __webpack_require__(19);
+let VehiclesController = class VehiclesController {
+    createVehicle;
+    constructor(createVehicle) {
+        this.createVehicle = createVehicle;
+    }
+    create(dto) {
+        return this.createVehicle.execute(dto);
+    }
+};
+exports.VehiclesController = VehiclesController;
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.VEHICLES_PATTERNS.CREATE),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [typeof (_b = typeof domain_1.CreateVehicleDto !== "undefined" && domain_1.CreateVehicleDto) === "function" ? _b : Object]),
+    __metadata("design:returntype", void 0)
+], VehiclesController.prototype, "create", null);
+exports.VehiclesController = VehiclesController = __decorate([
+    (0, common_1.Controller)(),
+    __metadata("design:paramtypes", [typeof (_a = typeof create_vehicle_use_case_1.CreateVehicleUseCase !== "undefined" && create_vehicle_use_case_1.CreateVehicleUseCase) === "function" ? _a : Object])
+], VehiclesController);
+
+
+/***/ }),
+/* 21 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __exportStar = (this && this.__exportStar) || function(m, exports) {
+    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+__exportStar(__webpack_require__(22), exports);
+__exportStar(__webpack_require__(23), exports);
+__exportStar(__webpack_require__(24), exports);
+__exportStar(__webpack_require__(25), exports);
+__exportStar(__webpack_require__(26), exports);
+__exportStar(__webpack_require__(27), exports);
+
+
+/***/ }),
+/* 22 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.USERS_PATTERNS = void 0;
+exports.USERS_PATTERNS = {
+    CREATE: 'users.create',
+    FIND_ONE: 'users.find-one',
+    FIND_ALL: 'users.find-all',
+    UPDATE: 'users.update',
+    FIND_ME: 'users.find-me',
+};
+
+
+/***/ }),
+/* 23 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.VEHICLES_PATTERNS = void 0;
+exports.VEHICLES_PATTERNS = {
+    CREATE: 'vehicles.create',
+    FIND_ONE: 'vehicles.find-one',
+    FIND_ALL: 'vehicles.find-all',
+    UPDATE: 'vehicles.update',
+    UPDATE_STATUS: 'vehicles.update-status',
+};
+
+
+/***/ }),
+/* 24 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.ROUTES_PATTERNS = void 0;
+exports.ROUTES_PATTERNS = {
+    CREATE: 'routes.create',
+    FIND_ONE: 'routes.find-one',
+    FIND_ALL: 'routes.find-all',
+    UPDATE: 'routes.update',
+};
+
+
+/***/ }),
+/* 25 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.SCHEDULES_PATTERNS = void 0;
+exports.SCHEDULES_PATTERNS = {
+    CREATE: 'schedules.create',
+    FIND_ONE: 'schedules.find-one',
+    FIND_ALL: 'schedules.find-all',
+    UPDATE: 'schedules.update',
+    FIND_TODAY: 'schedules.find-today',
+};
+
+
+/***/ }),
+/* 26 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.COLLECTIONS_PATTERNS = void 0;
+exports.COLLECTIONS_PATTERNS = {
+    CREATE: 'collections.create',
+    FIND_ONE: 'collections.find-one',
+    FIND_ALL: 'collections.find-all',
+    FIND_ACTIVE: 'collections.find-active',
+    START: 'collections.start',
+    END: 'collections.end',
+};
+
+
+/***/ }),
+/* 27 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.GPS_PATTERNS = void 0;
+exports.GPS_PATTERNS = {
+    PING: 'gps.ping',
+    FLUSH: 'gps.flush',
+    GET_LIVE: 'gps.get-live',
+    GET_HISTORY: 'gps.get-history',
+};
+
+
+/***/ }),
+/* 28 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __exportStar = (this && this.__exportStar) || function(m, exports) {
+    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+__exportStar(__webpack_require__(29), exports);
+__exportStar(__webpack_require__(30), exports);
+__exportStar(__webpack_require__(31), exports);
+__exportStar(__webpack_require__(32), exports);
+__exportStar(__webpack_require__(33), exports);
+__exportStar(__webpack_require__(34), exports);
+__exportStar(__webpack_require__(35), exports);
+__exportStar(__webpack_require__(36), exports);
+__exportStar(__webpack_require__(37), exports);
+__exportStar(__webpack_require__(38), exports);
+__exportStar(__webpack_require__(39), exports);
+__exportStar(__webpack_require__(40), exports);
+
+
+/***/ }),
+/* 29 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+
+
+/***/ }),
+/* 30 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.CreateUserDto = void 0;
+class CreateUserDto {
+    firebaseUid;
+    name;
+    role;
+    phone;
+}
+exports.CreateUserDto = CreateUserDto;
+
+
+/***/ }),
+/* 31 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+
+
+/***/ }),
+/* 32 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.CreateVehicleDto = void 0;
+class CreateVehicleDto {
+    economicNumber;
+    plates;
+    brand;
+    model;
+    year;
+}
+exports.CreateVehicleDto = CreateVehicleDto;
+
+
+/***/ }),
+/* 33 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+
+
+/***/ }),
+/* 34 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.CreateRouteDto = void 0;
+class CreateRouteDto {
+    name;
+    description;
+    geometry;
+}
+exports.CreateRouteDto = CreateRouteDto;
+
+
+/***/ }),
+/* 35 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+
+
+/***/ }),
+/* 36 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.CreateScheduleDto = void 0;
+class CreateScheduleDto {
+    routeId;
+    daysOfWeek;
+    startTime;
+    endTime;
+}
+exports.CreateScheduleDto = CreateScheduleDto;
+
+
+/***/ }),
+/* 37 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+
+
+/***/ }),
+/* 38 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.CreateCollectionDto = void 0;
+class CreateCollectionDto {
+    vehicleId;
+    routeId;
+    driverId;
+    scheduledDate;
+}
+exports.CreateCollectionDto = CreateCollectionDto;
+
+
+/***/ }),
+/* 39 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+
+
+/***/ }),
+/* 40 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.GpsPingDto = void 0;
+class GpsPingDto {
+    vehicleId;
+    collectionId;
+    lat;
+    lng;
+    accuracy;
+    timestamp;
+}
+exports.GpsPingDto = GpsPingDto;
+
+
+/***/ }),
+/* 41 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.RoutesModule = void 0;
 const common_1 = __webpack_require__(4);
-const route_repository_1 = __webpack_require__(20);
-const supabase_route_repository_1 = __webpack_require__(21);
+const route_repository_1 = __webpack_require__(42);
+const supabase_route_repository_1 = __webpack_require__(43);
 let RoutesModule = class RoutesModule {
 };
 exports.RoutesModule = RoutesModule;
@@ -485,7 +880,7 @@ exports.RoutesModule = RoutesModule = __decorate([
 
 
 /***/ }),
-/* 20 */
+/* 42 */
 /***/ ((__unused_webpack_module, exports) => {
 
 
@@ -495,7 +890,7 @@ exports.ROUTE_REPOSITORY = 'ROUTE_REPOSITORY';
 
 
 /***/ }),
-/* 21 */
+/* 43 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -516,7 +911,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.SupabaseRouteRepository = void 0;
 const common_1 = __webpack_require__(4);
 const supabase_js_1 = __webpack_require__(8);
-const route_entity_1 = __webpack_require__(22);
+const route_entity_1 = __webpack_require__(44);
 let SupabaseRouteRepository = class SupabaseRouteRepository {
     supabase;
     constructor(supabase) {
@@ -588,7 +983,7 @@ exports.SupabaseRouteRepository = SupabaseRouteRepository = __decorate([
 
 
 /***/ }),
-/* 22 */
+/* 44 */
 /***/ ((__unused_webpack_module, exports) => {
 
 
@@ -609,7 +1004,7 @@ exports.Route = Route;
 
 
 /***/ }),
-/* 23 */
+/* 45 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -622,8 +1017,8 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.SchedulesModule = void 0;
 const common_1 = __webpack_require__(4);
-const schedule_repository_1 = __webpack_require__(24);
-const supabase_schedule_repository_1 = __webpack_require__(25);
+const schedule_repository_1 = __webpack_require__(46);
+const supabase_schedule_repository_1 = __webpack_require__(47);
 let SchedulesModule = class SchedulesModule {
 };
 exports.SchedulesModule = SchedulesModule;
@@ -636,7 +1031,7 @@ exports.SchedulesModule = SchedulesModule = __decorate([
 
 
 /***/ }),
-/* 24 */
+/* 46 */
 /***/ ((__unused_webpack_module, exports) => {
 
 
@@ -646,7 +1041,7 @@ exports.SCHEDULE_REPOSITORY = 'SCHEDULE_REPOSITORY';
 
 
 /***/ }),
-/* 25 */
+/* 47 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -667,7 +1062,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.SupabaseScheduleRepository = void 0;
 const common_1 = __webpack_require__(4);
 const supabase_js_1 = __webpack_require__(8);
-const schedule_entity_1 = __webpack_require__(26);
+const schedule_entity_1 = __webpack_require__(48);
 let SupabaseScheduleRepository = class SupabaseScheduleRepository {
     supabase;
     constructor(supabase) {
@@ -740,7 +1135,7 @@ exports.SupabaseScheduleRepository = SupabaseScheduleRepository = __decorate([
 
 
 /***/ }),
-/* 26 */
+/* 48 */
 /***/ ((__unused_webpack_module, exports) => {
 
 
@@ -761,7 +1156,7 @@ exports.Schedule = Schedule;
 
 
 /***/ }),
-/* 27 */
+/* 49 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -774,8 +1169,8 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.CollectionsModule = void 0;
 const common_1 = __webpack_require__(4);
-const collection_repository_1 = __webpack_require__(28);
-const supabase_collection_repository_1 = __webpack_require__(29);
+const collection_repository_1 = __webpack_require__(50);
+const supabase_collection_repository_1 = __webpack_require__(51);
 let CollectionsModule = class CollectionsModule {
 };
 exports.CollectionsModule = CollectionsModule;
@@ -788,7 +1183,7 @@ exports.CollectionsModule = CollectionsModule = __decorate([
 
 
 /***/ }),
-/* 28 */
+/* 50 */
 /***/ ((__unused_webpack_module, exports) => {
 
 
@@ -798,7 +1193,7 @@ exports.COLLECTION_REPOSITORY = 'COLLECTION_REPOSITORY';
 
 
 /***/ }),
-/* 29 */
+/* 51 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -819,7 +1214,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.SupabaseCollectionRepository = void 0;
 const common_1 = __webpack_require__(4);
 const supabase_js_1 = __webpack_require__(8);
-const collection_entity_1 = __webpack_require__(30);
+const collection_entity_1 = __webpack_require__(52);
 let SupabaseCollectionRepository = class SupabaseCollectionRepository {
     supabase;
     constructor(supabase) {
@@ -903,7 +1298,7 @@ exports.SupabaseCollectionRepository = SupabaseCollectionRepository = __decorate
 
 
 /***/ }),
-/* 30 */
+/* 52 */
 /***/ ((__unused_webpack_module, exports) => {
 
 
@@ -927,7 +1322,7 @@ exports.Collection = Collection;
 
 
 /***/ }),
-/* 31 */
+/* 53 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -940,20 +1335,24 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.GpsModule = void 0;
 const common_1 = __webpack_require__(4);
-const gps_realtime_repository_1 = __webpack_require__(32);
-const gps_log_repository_1 = __webpack_require__(33);
-const redis_gps_repository_1 = __webpack_require__(34);
-const supabase_gps_log_repository_1 = __webpack_require__(35);
-const gps_flush_service_1 = __webpack_require__(37);
+const gps_realtime_repository_1 = __webpack_require__(54);
+const gps_log_repository_1 = __webpack_require__(55);
+const redis_gps_repository_1 = __webpack_require__(56);
+const supabase_gps_log_repository_1 = __webpack_require__(57);
+const gps_flush_service_1 = __webpack_require__(59);
+const record_gps_ping_use_case_1 = __webpack_require__(60);
+const gps_controller_1 = __webpack_require__(61);
 let GpsModule = class GpsModule {
 };
 exports.GpsModule = GpsModule;
 exports.GpsModule = GpsModule = __decorate([
     (0, common_1.Module)({
+        controllers: [gps_controller_1.GpsController],
         providers: [
             { provide: gps_realtime_repository_1.GPS_REALTIME_REPOSITORY, useClass: redis_gps_repository_1.RedisGpsRepository },
             { provide: gps_log_repository_1.GPS_LOG_REPOSITORY, useClass: supabase_gps_log_repository_1.SupabaseGpsLogRepository },
             gps_flush_service_1.GpsFlushService,
+            record_gps_ping_use_case_1.RecordGpsPingUseCase,
         ],
         exports: [gps_realtime_repository_1.GPS_REALTIME_REPOSITORY, gps_log_repository_1.GPS_LOG_REPOSITORY],
     })
@@ -961,7 +1360,7 @@ exports.GpsModule = GpsModule = __decorate([
 
 
 /***/ }),
-/* 32 */
+/* 54 */
 /***/ ((__unused_webpack_module, exports) => {
 
 
@@ -971,7 +1370,7 @@ exports.GPS_REALTIME_REPOSITORY = 'GPS_REALTIME_REPOSITORY';
 
 
 /***/ }),
-/* 33 */
+/* 55 */
 /***/ ((__unused_webpack_module, exports) => {
 
 
@@ -981,7 +1380,7 @@ exports.GPS_LOG_REPOSITORY = 'GPS_LOG_REPOSITORY';
 
 
 /***/ }),
-/* 34 */
+/* 56 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -1044,7 +1443,7 @@ exports.RedisGpsRepository = RedisGpsRepository = __decorate([
 
 
 /***/ }),
-/* 35 */
+/* 57 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -1065,7 +1464,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.SupabaseGpsLogRepository = void 0;
 const common_1 = __webpack_require__(4);
 const supabase_js_1 = __webpack_require__(8);
-const gps_log_entity_1 = __webpack_require__(36);
+const gps_log_entity_1 = __webpack_require__(58);
 let SupabaseGpsLogRepository = class SupabaseGpsLogRepository {
     supabase;
     constructor(supabase) {
@@ -1119,7 +1518,7 @@ exports.SupabaseGpsLogRepository = SupabaseGpsLogRepository = __decorate([
 
 
 /***/ }),
-/* 36 */
+/* 58 */
 /***/ ((__unused_webpack_module, exports) => {
 
 
@@ -1140,7 +1539,7 @@ exports.GpsLog = GpsLog;
 
 
 /***/ }),
-/* 37 */
+/* 59 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -1161,8 +1560,8 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.GpsFlushService = void 0;
 const common_1 = __webpack_require__(4);
 const schedule_1 = __webpack_require__(6);
-const gps_realtime_repository_1 = __webpack_require__(32);
-const gps_log_repository_1 = __webpack_require__(33);
+const gps_realtime_repository_1 = __webpack_require__(54);
+const gps_log_repository_1 = __webpack_require__(55);
 let GpsFlushService = class GpsFlushService {
     realtimeRepo;
     logRepo;
@@ -1186,6 +1585,92 @@ exports.GpsFlushService = GpsFlushService = __decorate([
     __param(1, (0, common_1.Inject)(gps_log_repository_1.GPS_LOG_REPOSITORY)),
     __metadata("design:paramtypes", [Object, Object])
 ], GpsFlushService);
+
+
+/***/ }),
+/* 60 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.RecordGpsPingUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const gps_realtime_repository_1 = __webpack_require__(54);
+let RecordGpsPingUseCase = class RecordGpsPingUseCase {
+    realtimeRepo;
+    constructor(realtimeRepo) {
+        this.realtimeRepo = realtimeRepo;
+    }
+    async execute(dto) {
+        await this.realtimeRepo.ping(dto);
+    }
+};
+exports.RecordGpsPingUseCase = RecordGpsPingUseCase;
+exports.RecordGpsPingUseCase = RecordGpsPingUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(gps_realtime_repository_1.GPS_REALTIME_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], RecordGpsPingUseCase);
+
+
+/***/ }),
+/* 61 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+var _a, _b;
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.GpsController = void 0;
+const common_1 = __webpack_require__(4);
+const microservices_1 = __webpack_require__(2);
+const contracts_1 = __webpack_require__(21);
+const domain_1 = __webpack_require__(28);
+const record_gps_ping_use_case_1 = __webpack_require__(60);
+let GpsController = class GpsController {
+    recordPing;
+    constructor(recordPing) {
+        this.recordPing = recordPing;
+    }
+    ping(dto) {
+        return this.recordPing.execute(dto);
+    }
+};
+exports.GpsController = GpsController;
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.GPS_PATTERNS.PING),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [typeof (_b = typeof domain_1.GpsPingDto !== "undefined" && domain_1.GpsPingDto) === "function" ? _b : Object]),
+    __metadata("design:returntype", void 0)
+], GpsController.prototype, "ping", null);
+exports.GpsController = GpsController = __decorate([
+    (0, common_1.Controller)(),
+    __metadata("design:paramtypes", [typeof (_a = typeof record_gps_ping_use_case_1.RecordGpsPingUseCase !== "undefined" && record_gps_ping_use_case_1.RecordGpsPingUseCase) === "function" ? _a : Object])
+], GpsController);
 
 
 /***/ })
