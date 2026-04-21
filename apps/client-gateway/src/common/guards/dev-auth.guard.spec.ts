@@ -2,17 +2,14 @@ import { DevAuthGuard } from './dev-auth.guard';
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
-const makeCtx = (
-  headers: Record<string, string>,
-  isPublic = false,
-): ExecutionContext => {
+const makeCtx = (headers: Record<string, string>): { ctx: ExecutionContext; request: Record<string, unknown> } => {
   const request: Record<string, unknown> = { headers };
-  return {
+  const ctx = {
     switchToHttp: () => ({ getRequest: () => request }),
     getHandler: () => ({}),
     getClass: () => ({}),
-    __request: request,
   } as unknown as ExecutionContext;
+  return { ctx, request };
 };
 
 describe('DevAuthGuard', () => {
@@ -20,19 +17,12 @@ describe('DevAuthGuard', () => {
   let reflector: jest.Mocked<Reflector>;
 
   beforeEach(() => {
-    reflector = { getAllAndOverride: jest.fn().mockReturnValue(false) } as any;
+    reflector = { getAllAndOverride: jest.fn().mockReturnValue(false) } as unknown as jest.Mocked<Reflector>;
     guard = new DevAuthGuard(reflector);
   });
 
   it('sets request.user and returns true when both headers are present', () => {
-    const request: Record<string, unknown> = {
-      headers: { 'x-dev-user-id': 'user-123', 'x-dev-user-role': 'admin' },
-    };
-    const ctx = {
-      switchToHttp: () => ({ getRequest: () => request }),
-      getHandler: () => ({}),
-      getClass: () => ({}),
-    } as unknown as ExecutionContext;
+    const { ctx, request } = makeCtx({ 'x-dev-user-id': 'user-123', 'x-dev-user-role': 'admin' });
 
     const result = guard.canActivate(ctx);
 
@@ -41,23 +31,28 @@ describe('DevAuthGuard', () => {
   });
 
   it('throws UnauthorizedException when x-dev-user-id is missing', () => {
-    const ctx = makeCtx({ 'x-dev-user-role': 'admin' });
+    const { ctx } = makeCtx({ 'x-dev-user-role': 'admin' });
     expect(() => guard.canActivate(ctx)).toThrow(UnauthorizedException);
   });
 
   it('throws UnauthorizedException when x-dev-user-role is missing', () => {
-    const ctx = makeCtx({ 'x-dev-user-id': 'user-123' });
+    const { ctx } = makeCtx({ 'x-dev-user-id': 'user-123' });
     expect(() => guard.canActivate(ctx)).toThrow(UnauthorizedException);
   });
 
   it('throws UnauthorizedException when both headers are missing', () => {
-    const ctx = makeCtx({});
+    const { ctx } = makeCtx({});
+    expect(() => guard.canActivate(ctx)).toThrow(UnauthorizedException);
+  });
+
+  it('throws UnauthorizedException when x-dev-user-id is an empty string', () => {
+    const { ctx } = makeCtx({ 'x-dev-user-id': '', 'x-dev-user-role': 'admin' });
     expect(() => guard.canActivate(ctx)).toThrow(UnauthorizedException);
   });
 
   it('returns true without checking headers when route is @Public()', () => {
     reflector.getAllAndOverride.mockReturnValue(true);
-    const ctx = makeCtx({});
+    const { ctx } = makeCtx({});
     expect(guard.canActivate(ctx)).toBe(true);
   });
 });
