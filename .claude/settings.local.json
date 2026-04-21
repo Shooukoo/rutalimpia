@@ -12,7 +12,10 @@
       "Bash(git add *)",
       "Bash(git commit -m 'feat: initialize NestJS monorepo with Screaming Architecture *)",
       "Bash(docker context *)",
-      "Bash(docker compose *)"
+      "Bash(docker compose *)",
+      "Bash(npx jest *)",
+      "Bash(git commit *)",
+      "Bash(git stash *)"
     ]
   }
 }
