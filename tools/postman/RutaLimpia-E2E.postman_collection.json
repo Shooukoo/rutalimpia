@@ -1,0 +1,360 @@
+{
+  "info": {
+    "name": "RutaLimpia E2E",
+    "_postman_id": "ruta-limpia-e2e-collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Users",
+      "item": [
+        {
+          "name": "POST /users (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.environment.set('userId_admin', res.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type",    "value": "application/json" },
+              { "key": "x-dev-user-id",   "value": "{{devAdminId}}" },
+              { "key": "x-dev-user-role", "value": "admin" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firebaseUid\": \"{{devAdminId}}\",\n  \"name\": \"Admin Test\",\n  \"role\": \"admin\",\n  \"phone\": \"+521234567890\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/users", "host": ["{{baseUrl}}"], "path": ["users"] }
+          }
+        },
+        {
+          "name": "POST /users (driver)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.environment.set('userId_driver', res.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type",    "value": "application/json" },
+              { "key": "x-dev-user-id",   "value": "{{devAdminId}}" },
+              { "key": "x-dev-user-role", "value": "admin" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firebaseUid\": \"{{devDriverId}}\",\n  \"name\": \"Driver Test\",\n  \"role\": \"driver\",\n  \"phone\": \"+529876543210\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/users", "host": ["{{baseUrl}}"], "path": ["users"] }
+          }
+        },
+        {
+          "name": "GET /users/me",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-dev-user-id",   "value": "{{devAdminId}}" },
+              { "key": "x-dev-user-role", "value": "admin" }
+            ],
+            "url": { "raw": "{{baseUrl}}/users/me", "host": ["{{baseUrl}}"], "path": ["users", "me"] }
+          }
+        },
+        {
+          "name": "GET /users",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-dev-user-id",   "value": "{{devAdminId}}" },
+              { "key": "x-dev-user-role", "value": "admin" }
+            ],
+            "url": { "raw": "{{baseUrl}}/users", "host": ["{{baseUrl}}"], "path": ["users"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Vehicles",
+      "item": [
+        {
+          "name": "POST /vehicles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.environment.set('vehicleId', res.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type",    "value": "application/json" },
+              { "key": "x-dev-user-id",   "value": "{{devAdminId}}" },
+              { "key": "x-dev-user-role", "value": "admin" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"economicNumber\": \"T-001\",\n  \"plates\": \"ABC-123\",\n  \"brand\": \"Mercedes\",\n  \"model\": \"Econic\",\n  \"year\": 2022\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/vehicles", "host": ["{{baseUrl}}"], "path": ["vehicles"] }
+          }
+        },
+        {
+          "name": "GET /vehicles",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-dev-user-id",   "value": "{{devAdminId}}" },
+              { "key": "x-dev-user-role", "value": "admin" }
+            ],
+            "url": { "raw": "{{baseUrl}}/vehicles", "host": ["{{baseUrl}}"], "path": ["vehicles"] }
+          }
+        },
+        {
+          "name": "PATCH /vehicles/:id/status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type",    "value": "application/json" },
+              { "key": "x-dev-user-id",   "value": "{{devAdminId}}" },
+              { "key": "x-dev-user-role", "value": "admin" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"active\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/vehicles/{{vehicleId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["vehicles", "{{vehicleId}}", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Routes",
+      "item": [
+        {
+          "name": "POST /routes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.environment.set('routeId', res.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type",    "value": "application/json" },
+              { "key": "x-dev-user-id",   "value": "{{devAdminId}}" },
+              { "key": "x-dev-user-role", "value": "admin" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ruta Norte Test\",\n  \"description\": \"Ruta de prueba zona norte\",\n  \"geometry\": {\n    \"type\": \"LineString\",\n    \"coordinates\": [\n      [-99.1332, 19.4326],\n      [-99.1350, 19.4340],\n      [-99.1370, 19.4355],\n      [-99.1390, 19.4370],\n      [-99.1410, 19.4385]\n    ]\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/routes", "host": ["{{baseUrl}}"], "path": ["routes"] }
+          }
+        },
+        {
+          "name": "GET /routes",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-dev-user-id",   "value": "{{devAdminId}}" },
+              { "key": "x-dev-user-role", "value": "admin" }
+            ],
+            "url": { "raw": "{{baseUrl}}/routes", "host": ["{{baseUrl}}"], "path": ["routes"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Schedules",
+      "item": [
+        {
+          "name": "POST /schedules",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.environment.set('scheduleId', res.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type",    "value": "application/json" },
+              { "key": "x-dev-user-id",   "value": "{{devAdminId}}" },
+              { "key": "x-dev-user-role", "value": "admin" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"routeId\": \"{{routeId}}\",\n  \"daysOfWeek\": [1, 2, 3, 4, 5],\n  \"startTime\": \"07:00\",\n  \"endTime\": \"14:00\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/schedules", "host": ["{{baseUrl}}"], "path": ["schedules"] }
+          }
+        },
+        {
+          "name": "GET /schedules/today",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-dev-user-id",   "value": "{{devAdminId}}" },
+              { "key": "x-dev-user-role", "value": "admin" }
+            ],
+            "url": { "raw": "{{baseUrl}}/schedules/today", "host": ["{{baseUrl}}"], "path": ["schedules", "today"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Collections",
+      "item": [
+        {
+          "name": "POST /collections",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.environment.set('collectionId', res.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type",    "value": "application/json" },
+              { "key": "x-dev-user-id",   "value": "{{devAdminId}}" },
+              { "key": "x-dev-user-role", "value": "admin" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": \"{{vehicleId}}\",\n  \"routeId\": \"{{routeId}}\",\n  \"driverId\": \"{{userId_driver}}\",\n  \"scheduledDate\": \"2026-04-21\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/collections", "host": ["{{baseUrl}}"], "path": ["collections"] }
+          }
+        },
+        {
+          "name": "GET /collections/active",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-dev-user-id",   "value": "{{devAdminId}}" },
+              { "key": "x-dev-user-role", "value": "admin" }
+            ],
+            "url": { "raw": "{{baseUrl}}/collections/active", "host": ["{{baseUrl}}"], "path": ["collections", "active"] }
+          }
+        },
+        {
+          "name": "PATCH /collections/:id/start  [driver]",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "x-dev-user-id",   "value": "{{devDriverId}}" },
+              { "key": "x-dev-user-role", "value": "driver" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/collections/{{collectionId}}/start",
+              "host": ["{{baseUrl}}"],
+              "path": ["collections", "{{collectionId}}", "start"]
+            }
+          }
+        },
+        {
+          "name": "PATCH /collections/:id/end  [driver]",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "x-dev-user-id",   "value": "{{devDriverId}}" },
+              { "key": "x-dev-user-role", "value": "driver" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/collections/{{collectionId}}/end",
+              "host": ["{{baseUrl}}"],
+              "path": ["collections", "{{collectionId}}", "end"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. GPS — REST",
+      "item": [
+        {
+          "name": "GET /gps/live",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-dev-user-id",   "value": "{{devAdminId}}" },
+              { "key": "x-dev-user-role", "value": "admin" }
+            ],
+            "url": { "raw": "{{baseUrl}}/gps/live", "host": ["{{baseUrl}}"], "path": ["gps", "live"] }
+          }
+        },
+        {
+          "name": "GET /gps/vehicles/:id/history",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-dev-user-id",   "value": "{{devAdminId}}" },
+              { "key": "x-dev-user-role", "value": "admin" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/gps/vehicles/{{vehicleId}}/history?from=2026-04-21T00:00:00Z&to=2026-04-21T23:59:59Z",
+              "host": ["{{baseUrl}}"],
+              "path": ["gps", "vehicles", "{{vehicleId}}", "history"],
+              "query": [
+                { "key": "from", "value": "2026-04-21T00:00:00Z" },
+                { "key": "to",   "value": "2026-04-21T23:59:59Z" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
