@@ -5,6 +5,8 @@ import { RedisGpsRepository } from './infrastructure/cache/redis-gps.repository'
 import { SupabaseGpsLogRepository } from './infrastructure/persistence/supabase-gps-log.repository';
 import { GpsFlushService } from './application/gps-flush.service';
 import { RecordGpsPingUseCase } from './application/use-cases/record-gps-ping.use-case';
+import { GetLiveGpsUseCase } from './application/use-cases/get-live-gps.use-case';
+import { GetGpsHistoryUseCase } from './application/use-cases/get-gps-history.use-case';
 import { GpsController } from './gps.controller';
 
 @Module({
@@ -14,6 +16,8 @@ import { GpsController } from './gps.controller';
     { provide: GPS_LOG_REPOSITORY,      useClass: SupabaseGpsLogRepository },
     GpsFlushService,
     RecordGpsPingUseCase,
+    GetLiveGpsUseCase,
+    GetGpsHistoryUseCase,
   ],
   exports: [GPS_REALTIME_REPOSITORY, GPS_LOG_REPOSITORY],
 })

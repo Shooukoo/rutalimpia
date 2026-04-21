@@ -32,11 +32,11 @@ const schedule_1 = __webpack_require__(6);
 const supabase_module_1 = __webpack_require__(7);
 const redis_module_1 = __webpack_require__(9);
 const users_module_1 = __webpack_require__(11);
-const vehicles_module_1 = __webpack_require__(15);
-const routes_module_1 = __webpack_require__(41);
-const schedules_module_1 = __webpack_require__(45);
-const collections_module_1 = __webpack_require__(49);
-const gps_module_1 = __webpack_require__(53);
+const vehicles_module_1 = __webpack_require__(41);
+const routes_module_1 = __webpack_require__(51);
+const schedules_module_1 = __webpack_require__(60);
+const collections_module_1 = __webpack_require__(70);
+const gps_module_1 = __webpack_require__(81);
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -175,12 +175,26 @@ exports.UsersModule = void 0;
 const common_1 = __webpack_require__(4);
 const user_repository_1 = __webpack_require__(12);
 const supabase_user_repository_1 = __webpack_require__(13);
+const create_user_use_case_1 = __webpack_require__(15);
+const find_user_use_case_1 = __webpack_require__(16);
+const find_me_use_case_1 = __webpack_require__(17);
+const find_all_users_use_case_1 = __webpack_require__(18);
+const update_user_use_case_1 = __webpack_require__(19);
+const users_controller_1 = __webpack_require__(20);
 let UsersModule = class UsersModule {
 };
 exports.UsersModule = UsersModule;
 exports.UsersModule = UsersModule = __decorate([
     (0, common_1.Module)({
-        providers: [{ provide: user_repository_1.USER_REPOSITORY, useClass: supabase_user_repository_1.SupabaseUserRepository }],
+        controllers: [users_controller_1.UsersController],
+        providers: [
+            { provide: user_repository_1.USER_REPOSITORY, useClass: supabase_user_repository_1.SupabaseUserRepository },
+            create_user_use_case_1.CreateUserUseCase,
+            find_user_use_case_1.FindUserUseCase,
+            find_me_use_case_1.FindMeUseCase,
+            find_all_users_use_case_1.FindAllUsersUseCase,
+            update_user_use_case_1.UpdateUserUseCase,
+        ],
         exports: [user_repository_1.USER_REPOSITORY],
     })
 ], UsersModule);
@@ -315,36 +329,72 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
-Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.VehiclesModule = void 0;
-const common_1 = __webpack_require__(4);
-const vehicle_repository_1 = __webpack_require__(16);
-const supabase_vehicle_repository_1 = __webpack_require__(17);
-const create_vehicle_use_case_1 = __webpack_require__(19);
-const vehicles_controller_1 = __webpack_require__(20);
-let VehiclesModule = class VehiclesModule {
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-exports.VehiclesModule = VehiclesModule;
-exports.VehiclesModule = VehiclesModule = __decorate([
-    (0, common_1.Module)({
-        controllers: [vehicles_controller_1.VehiclesController],
-        providers: [
-            { provide: vehicle_repository_1.VEHICLE_REPOSITORY, useClass: supabase_vehicle_repository_1.SupabaseVehicleRepository },
-            create_vehicle_use_case_1.CreateVehicleUseCase,
-        ],
-        exports: [vehicle_repository_1.VEHICLE_REPOSITORY],
-    })
-], VehiclesModule);
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.CreateUserUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const user_repository_1 = __webpack_require__(12);
+let CreateUserUseCase = class CreateUserUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    execute(dto) {
+        return this.repo.create(dto);
+    }
+};
+exports.CreateUserUseCase = CreateUserUseCase;
+exports.CreateUserUseCase = CreateUserUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(user_repository_1.USER_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], CreateUserUseCase);
 
 
 /***/ }),
 /* 16 */
-/***/ ((__unused_webpack_module, exports) => {
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.VEHICLE_REPOSITORY = void 0;
-exports.VEHICLE_REPOSITORY = 'VEHICLE_REPOSITORY';
+exports.FindUserUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const user_repository_1 = __webpack_require__(12);
+let FindUserUseCase = class FindUserUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    async execute(id) {
+        const user = await this.repo.findById(id);
+        if (!user)
+            throw new common_1.NotFoundException(`User ${id} not found`);
+        return user;
+    }
+};
+exports.FindUserUseCase = FindUserUseCase;
+exports.FindUserUseCase = FindUserUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(user_repository_1.USER_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], FindUserUseCase);
 
 
 /***/ }),
@@ -364,103 +414,66 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-var _a;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.SupabaseVehicleRepository = void 0;
+exports.FindMeUseCase = void 0;
 const common_1 = __webpack_require__(4);
-const supabase_js_1 = __webpack_require__(8);
-const vehicle_entity_1 = __webpack_require__(18);
-let SupabaseVehicleRepository = class SupabaseVehicleRepository {
-    supabase;
-    constructor(supabase) {
-        this.supabase = supabase;
+const user_repository_1 = __webpack_require__(12);
+let FindMeUseCase = class FindMeUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
     }
-    async create(dto) {
-        const { data, error } = await this.supabase
-            .from('vehicles')
-            .insert({ economic_number: dto.economicNumber, plates: dto.plates, brand: dto.brand, model: dto.model, year: dto.year })
-            .select()
-            .single();
-        this.handleError(error);
-        return new vehicle_entity_1.Vehicle(this.toEntity(data));
-    }
-    async findById(id) {
-        const { data, error } = await this.supabase.from('vehicles').select().eq('id', id).maybeSingle();
-        this.handleError(error);
-        return data ? new vehicle_entity_1.Vehicle(this.toEntity(data)) : null;
-    }
-    async findAll() {
-        const { data, error } = await this.supabase.from('vehicles').select().order('created_at', { ascending: false });
-        this.handleError(error);
-        return (data ?? []).map((r) => new vehicle_entity_1.Vehicle(this.toEntity(r)));
-    }
-    async updateStatus(id, status) {
-        const { data, error } = await this.supabase.from('vehicles').update({ status }).eq('id', id).select().single();
-        this.handleError(error);
-        return new vehicle_entity_1.Vehicle(this.toEntity(data));
-    }
-    async update(id, partial) {
-        const patch = {};
-        if (partial.economicNumber)
-            patch.economic_number = partial.economicNumber;
-        if (partial.plates)
-            patch.plates = partial.plates;
-        if (partial.brand !== undefined)
-            patch.brand = partial.brand;
-        if (partial.model !== undefined)
-            patch.model = partial.model;
-        if (partial.year !== undefined)
-            patch.year = partial.year;
-        const { data, error } = await this.supabase.from('vehicles').update(patch).eq('id', id).select().single();
-        this.handleError(error);
-        return new vehicle_entity_1.Vehicle(this.toEntity(data));
-    }
-    toEntity(row) {
-        return {
-            id: row.id,
-            economicNumber: row.economic_number,
-            plates: row.plates,
-            status: row.status,
-            brand: row.brand,
-            model: row.model,
-            year: row.year,
-            createdAt: new Date(row.created_at),
-        };
-    }
-    handleError(error) {
-        if (error)
-            throw new common_1.InternalServerErrorException(error.message);
+    async execute(firebaseUid) {
+        const user = await this.repo.findByFirebaseUid(firebaseUid);
+        if (!user)
+            throw new common_1.NotFoundException(`User with uid ${firebaseUid} not found`);
+        return user;
     }
 };
-exports.SupabaseVehicleRepository = SupabaseVehicleRepository;
-exports.SupabaseVehicleRepository = SupabaseVehicleRepository = __decorate([
+exports.FindMeUseCase = FindMeUseCase;
+exports.FindMeUseCase = FindMeUseCase = __decorate([
     (0, common_1.Injectable)(),
-    __param(0, (0, common_1.Inject)('SUPABASE_CLIENT')),
-    __metadata("design:paramtypes", [typeof (_a = typeof supabase_js_1.SupabaseClient !== "undefined" && supabase_js_1.SupabaseClient) === "function" ? _a : Object])
-], SupabaseVehicleRepository);
+    __param(0, (0, common_1.Inject)(user_repository_1.USER_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], FindMeUseCase);
 
 
 /***/ }),
 /* 18 */
-/***/ ((__unused_webpack_module, exports) => {
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.Vehicle = void 0;
-class Vehicle {
-    id;
-    economicNumber;
-    plates;
-    status;
-    brand;
-    model;
-    year;
-    createdAt;
-    constructor(data) {
-        Object.assign(this, data);
+exports.FindAllUsersUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const user_repository_1 = __webpack_require__(12);
+let FindAllUsersUseCase = class FindAllUsersUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
     }
-}
-exports.Vehicle = Vehicle;
+    execute() {
+        return this.repo.findAll();
+    }
+};
+exports.FindAllUsersUseCase = FindAllUsersUseCase;
+exports.FindAllUsersUseCase = FindAllUsersUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(user_repository_1.USER_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], FindAllUsersUseCase);
 
 
 /***/ }),
@@ -481,24 +494,24 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.CreateVehicleUseCase = void 0;
+exports.UpdateUserUseCase = void 0;
 const common_1 = __webpack_require__(4);
-const vehicle_repository_1 = __webpack_require__(16);
-let CreateVehicleUseCase = class CreateVehicleUseCase {
-    vehicleRepo;
-    constructor(vehicleRepo) {
-        this.vehicleRepo = vehicleRepo;
+const user_repository_1 = __webpack_require__(12);
+let UpdateUserUseCase = class UpdateUserUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
     }
-    async execute(dto) {
-        return this.vehicleRepo.create(dto);
+    execute(id, partial) {
+        return this.repo.update(id, partial);
     }
 };
-exports.CreateVehicleUseCase = CreateVehicleUseCase;
-exports.CreateVehicleUseCase = CreateVehicleUseCase = __decorate([
+exports.UpdateUserUseCase = UpdateUserUseCase;
+exports.UpdateUserUseCase = UpdateUserUseCase = __decorate([
     (0, common_1.Injectable)(),
-    __param(0, (0, common_1.Inject)(vehicle_repository_1.VEHICLE_REPOSITORY)),
+    __param(0, (0, common_1.Inject)(user_repository_1.USER_REPOSITORY)),
     __metadata("design:paramtypes", [Object])
-], CreateVehicleUseCase);
+], UpdateUserUseCase);
 
 
 /***/ }),
@@ -518,35 +531,86 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-var _a, _b;
+var _a, _b, _c, _d, _e, _f;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.VehiclesController = void 0;
+exports.UsersController = void 0;
 const common_1 = __webpack_require__(4);
 const microservices_1 = __webpack_require__(2);
 const contracts_1 = __webpack_require__(21);
 const domain_1 = __webpack_require__(28);
-const create_vehicle_use_case_1 = __webpack_require__(19);
-let VehiclesController = class VehiclesController {
-    createVehicle;
-    constructor(createVehicle) {
-        this.createVehicle = createVehicle;
+const create_user_use_case_1 = __webpack_require__(15);
+const find_user_use_case_1 = __webpack_require__(16);
+const find_me_use_case_1 = __webpack_require__(17);
+const find_all_users_use_case_1 = __webpack_require__(18);
+const update_user_use_case_1 = __webpack_require__(19);
+let UsersController = class UsersController {
+    createUser;
+    findUser;
+    findMe;
+    findAllUsers;
+    updateUser;
+    constructor(createUser, findUser, findMe, findAllUsers, updateUser) {
+        this.createUser = createUser;
+        this.findUser = findUser;
+        this.findMe = findMe;
+        this.findAllUsers = findAllUsers;
+        this.updateUser = updateUser;
     }
     create(dto) {
-        return this.createVehicle.execute(dto);
+        return this.createUser.execute(dto);
+    }
+    findOne(payload) {
+        return this.findUser.execute(payload.id);
+    }
+    me(payload) {
+        return this.findMe.execute(payload.firebaseUid);
+    }
+    findAll() {
+        return this.findAllUsers.execute();
+    }
+    update(payload) {
+        return this.updateUser.execute(payload.id, payload.data);
     }
 };
-exports.VehiclesController = VehiclesController;
+exports.UsersController = UsersController;
 __decorate([
-    (0, microservices_1.MessagePattern)(contracts_1.VEHICLES_PATTERNS.CREATE),
+    (0, microservices_1.MessagePattern)(contracts_1.USERS_PATTERNS.CREATE),
     __param(0, (0, microservices_1.Payload)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [typeof (_b = typeof domain_1.CreateVehicleDto !== "undefined" && domain_1.CreateVehicleDto) === "function" ? _b : Object]),
+    __metadata("design:paramtypes", [typeof (_f = typeof domain_1.CreateUserDto !== "undefined" && domain_1.CreateUserDto) === "function" ? _f : Object]),
     __metadata("design:returntype", void 0)
-], VehiclesController.prototype, "create", null);
-exports.VehiclesController = VehiclesController = __decorate([
+], UsersController.prototype, "create", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.USERS_PATTERNS.FIND_ONE),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], UsersController.prototype, "findOne", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.USERS_PATTERNS.FIND_ME),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], UsersController.prototype, "me", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.USERS_PATTERNS.FIND_ALL),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], UsersController.prototype, "findAll", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.USERS_PATTERNS.UPDATE),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], UsersController.prototype, "update", null);
+exports.UsersController = UsersController = __decorate([
     (0, common_1.Controller)(),
-    __metadata("design:paramtypes", [typeof (_a = typeof create_vehicle_use_case_1.CreateVehicleUseCase !== "undefined" && create_vehicle_use_case_1.CreateVehicleUseCase) === "function" ? _a : Object])
-], VehiclesController);
+    __metadata("design:paramtypes", [typeof (_a = typeof create_user_use_case_1.CreateUserUseCase !== "undefined" && create_user_use_case_1.CreateUserUseCase) === "function" ? _a : Object, typeof (_b = typeof find_user_use_case_1.FindUserUseCase !== "undefined" && find_user_use_case_1.FindUserUseCase) === "function" ? _b : Object, typeof (_c = typeof find_me_use_case_1.FindMeUseCase !== "undefined" && find_me_use_case_1.FindMeUseCase) === "function" ? _c : Object, typeof (_d = typeof find_all_users_use_case_1.FindAllUsersUseCase !== "undefined" && find_all_users_use_case_1.FindAllUsersUseCase) === "function" ? _d : Object, typeof (_e = typeof update_user_use_case_1.UpdateUserUseCase !== "undefined" && update_user_use_case_1.UpdateUserUseCase) === "function" ? _e : Object])
+], UsersController);
 
 
 /***/ }),
@@ -864,19 +928,33 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.RoutesModule = void 0;
+exports.VehiclesModule = void 0;
 const common_1 = __webpack_require__(4);
-const route_repository_1 = __webpack_require__(42);
-const supabase_route_repository_1 = __webpack_require__(43);
-let RoutesModule = class RoutesModule {
+const vehicle_repository_1 = __webpack_require__(42);
+const supabase_vehicle_repository_1 = __webpack_require__(43);
+const create_vehicle_use_case_1 = __webpack_require__(45);
+const find_vehicle_use_case_1 = __webpack_require__(46);
+const find_all_vehicles_use_case_1 = __webpack_require__(47);
+const update_vehicle_status_use_case_1 = __webpack_require__(48);
+const update_vehicle_use_case_1 = __webpack_require__(49);
+const vehicles_controller_1 = __webpack_require__(50);
+let VehiclesModule = class VehiclesModule {
 };
-exports.RoutesModule = RoutesModule;
-exports.RoutesModule = RoutesModule = __decorate([
+exports.VehiclesModule = VehiclesModule;
+exports.VehiclesModule = VehiclesModule = __decorate([
     (0, common_1.Module)({
-        providers: [{ provide: route_repository_1.ROUTE_REPOSITORY, useClass: supabase_route_repository_1.SupabaseRouteRepository }],
-        exports: [route_repository_1.ROUTE_REPOSITORY],
+        controllers: [vehicles_controller_1.VehiclesController],
+        providers: [
+            { provide: vehicle_repository_1.VEHICLE_REPOSITORY, useClass: supabase_vehicle_repository_1.SupabaseVehicleRepository },
+            create_vehicle_use_case_1.CreateVehicleUseCase,
+            find_vehicle_use_case_1.FindVehicleUseCase,
+            find_all_vehicles_use_case_1.FindAllVehiclesUseCase,
+            update_vehicle_status_use_case_1.UpdateVehicleStatusUseCase,
+            update_vehicle_use_case_1.UpdateVehicleUseCase,
+        ],
+        exports: [vehicle_repository_1.VEHICLE_REPOSITORY],
     })
-], RoutesModule);
+], VehiclesModule);
 
 
 /***/ }),
@@ -885,8 +963,8 @@ exports.RoutesModule = RoutesModule = __decorate([
 
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.ROUTE_REPOSITORY = void 0;
-exports.ROUTE_REPOSITORY = 'ROUTE_REPOSITORY';
+exports.VEHICLE_REPOSITORY = void 0;
+exports.VEHICLE_REPOSITORY = 'VEHICLE_REPOSITORY';
 
 
 /***/ }),
@@ -908,10 +986,467 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 var _a;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.SupabaseVehicleRepository = void 0;
+const common_1 = __webpack_require__(4);
+const supabase_js_1 = __webpack_require__(8);
+const vehicle_entity_1 = __webpack_require__(44);
+let SupabaseVehicleRepository = class SupabaseVehicleRepository {
+    supabase;
+    constructor(supabase) {
+        this.supabase = supabase;
+    }
+    async create(dto) {
+        const { data, error } = await this.supabase
+            .from('vehicles')
+            .insert({ economic_number: dto.economicNumber, plates: dto.plates, brand: dto.brand, model: dto.model, year: dto.year })
+            .select()
+            .single();
+        this.handleError(error);
+        return new vehicle_entity_1.Vehicle(this.toEntity(data));
+    }
+    async findById(id) {
+        const { data, error } = await this.supabase.from('vehicles').select().eq('id', id).maybeSingle();
+        this.handleError(error);
+        return data ? new vehicle_entity_1.Vehicle(this.toEntity(data)) : null;
+    }
+    async findAll() {
+        const { data, error } = await this.supabase.from('vehicles').select().order('created_at', { ascending: false });
+        this.handleError(error);
+        return (data ?? []).map((r) => new vehicle_entity_1.Vehicle(this.toEntity(r)));
+    }
+    async updateStatus(id, status) {
+        const { data, error } = await this.supabase.from('vehicles').update({ status }).eq('id', id).select().single();
+        this.handleError(error);
+        return new vehicle_entity_1.Vehicle(this.toEntity(data));
+    }
+    async update(id, partial) {
+        const patch = {};
+        if (partial.economicNumber)
+            patch.economic_number = partial.economicNumber;
+        if (partial.plates)
+            patch.plates = partial.plates;
+        if (partial.brand !== undefined)
+            patch.brand = partial.brand;
+        if (partial.model !== undefined)
+            patch.model = partial.model;
+        if (partial.year !== undefined)
+            patch.year = partial.year;
+        const { data, error } = await this.supabase.from('vehicles').update(patch).eq('id', id).select().single();
+        this.handleError(error);
+        return new vehicle_entity_1.Vehicle(this.toEntity(data));
+    }
+    toEntity(row) {
+        return {
+            id: row.id,
+            economicNumber: row.economic_number,
+            plates: row.plates,
+            status: row.status,
+            brand: row.brand,
+            model: row.model,
+            year: row.year,
+            createdAt: new Date(row.created_at),
+        };
+    }
+    handleError(error) {
+        if (error)
+            throw new common_1.InternalServerErrorException(error.message);
+    }
+};
+exports.SupabaseVehicleRepository = SupabaseVehicleRepository;
+exports.SupabaseVehicleRepository = SupabaseVehicleRepository = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)('SUPABASE_CLIENT')),
+    __metadata("design:paramtypes", [typeof (_a = typeof supabase_js_1.SupabaseClient !== "undefined" && supabase_js_1.SupabaseClient) === "function" ? _a : Object])
+], SupabaseVehicleRepository);
+
+
+/***/ }),
+/* 44 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.Vehicle = void 0;
+class Vehicle {
+    id;
+    economicNumber;
+    plates;
+    status;
+    brand;
+    model;
+    year;
+    createdAt;
+    constructor(data) {
+        Object.assign(this, data);
+    }
+}
+exports.Vehicle = Vehicle;
+
+
+/***/ }),
+/* 45 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.CreateVehicleUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const vehicle_repository_1 = __webpack_require__(42);
+let CreateVehicleUseCase = class CreateVehicleUseCase {
+    vehicleRepo;
+    constructor(vehicleRepo) {
+        this.vehicleRepo = vehicleRepo;
+    }
+    async execute(dto) {
+        return this.vehicleRepo.create(dto);
+    }
+};
+exports.CreateVehicleUseCase = CreateVehicleUseCase;
+exports.CreateVehicleUseCase = CreateVehicleUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(vehicle_repository_1.VEHICLE_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], CreateVehicleUseCase);
+
+
+/***/ }),
+/* 46 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.FindVehicleUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const vehicle_repository_1 = __webpack_require__(42);
+let FindVehicleUseCase = class FindVehicleUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    async execute(id) {
+        const vehicle = await this.repo.findById(id);
+        if (!vehicle)
+            throw new common_1.NotFoundException(`Vehicle ${id} not found`);
+        return vehicle;
+    }
+};
+exports.FindVehicleUseCase = FindVehicleUseCase;
+exports.FindVehicleUseCase = FindVehicleUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(vehicle_repository_1.VEHICLE_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], FindVehicleUseCase);
+
+
+/***/ }),
+/* 47 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.FindAllVehiclesUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const vehicle_repository_1 = __webpack_require__(42);
+let FindAllVehiclesUseCase = class FindAllVehiclesUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    execute() {
+        return this.repo.findAll();
+    }
+};
+exports.FindAllVehiclesUseCase = FindAllVehiclesUseCase;
+exports.FindAllVehiclesUseCase = FindAllVehiclesUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(vehicle_repository_1.VEHICLE_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], FindAllVehiclesUseCase);
+
+
+/***/ }),
+/* 48 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.UpdateVehicleStatusUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const vehicle_repository_1 = __webpack_require__(42);
+let UpdateVehicleStatusUseCase = class UpdateVehicleStatusUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    execute(id, status) {
+        return this.repo.updateStatus(id, status);
+    }
+};
+exports.UpdateVehicleStatusUseCase = UpdateVehicleStatusUseCase;
+exports.UpdateVehicleStatusUseCase = UpdateVehicleStatusUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(vehicle_repository_1.VEHICLE_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], UpdateVehicleStatusUseCase);
+
+
+/***/ }),
+/* 49 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.UpdateVehicleUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const vehicle_repository_1 = __webpack_require__(42);
+let UpdateVehicleUseCase = class UpdateVehicleUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    execute(id, partial) {
+        return this.repo.update(id, partial);
+    }
+};
+exports.UpdateVehicleUseCase = UpdateVehicleUseCase;
+exports.UpdateVehicleUseCase = UpdateVehicleUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(vehicle_repository_1.VEHICLE_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], UpdateVehicleUseCase);
+
+
+/***/ }),
+/* 50 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+var _a, _b, _c, _d, _e, _f;
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.VehiclesController = void 0;
+const common_1 = __webpack_require__(4);
+const microservices_1 = __webpack_require__(2);
+const contracts_1 = __webpack_require__(21);
+const domain_1 = __webpack_require__(28);
+const create_vehicle_use_case_1 = __webpack_require__(45);
+const find_vehicle_use_case_1 = __webpack_require__(46);
+const find_all_vehicles_use_case_1 = __webpack_require__(47);
+const update_vehicle_status_use_case_1 = __webpack_require__(48);
+const update_vehicle_use_case_1 = __webpack_require__(49);
+let VehiclesController = class VehiclesController {
+    createVehicle;
+    findVehicle;
+    findAllVehicles;
+    updateStatus;
+    updateVehicle;
+    constructor(createVehicle, findVehicle, findAllVehicles, updateStatus, updateVehicle) {
+        this.createVehicle = createVehicle;
+        this.findVehicle = findVehicle;
+        this.findAllVehicles = findAllVehicles;
+        this.updateStatus = updateStatus;
+        this.updateVehicle = updateVehicle;
+    }
+    create(dto) {
+        return this.createVehicle.execute(dto);
+    }
+    findOne(payload) {
+        return this.findVehicle.execute(payload.id);
+    }
+    findAll() {
+        return this.findAllVehicles.execute();
+    }
+    updateVehicleStatus(payload) {
+        return this.updateStatus.execute(payload.id, payload.status);
+    }
+    update(payload) {
+        return this.updateVehicle.execute(payload.id, payload.data);
+    }
+};
+exports.VehiclesController = VehiclesController;
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.VEHICLES_PATTERNS.CREATE),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [typeof (_f = typeof domain_1.CreateVehicleDto !== "undefined" && domain_1.CreateVehicleDto) === "function" ? _f : Object]),
+    __metadata("design:returntype", void 0)
+], VehiclesController.prototype, "create", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.VEHICLES_PATTERNS.FIND_ONE),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], VehiclesController.prototype, "findOne", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.VEHICLES_PATTERNS.FIND_ALL),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], VehiclesController.prototype, "findAll", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.VEHICLES_PATTERNS.UPDATE_STATUS),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], VehiclesController.prototype, "updateVehicleStatus", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.VEHICLES_PATTERNS.UPDATE),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], VehiclesController.prototype, "update", null);
+exports.VehiclesController = VehiclesController = __decorate([
+    (0, common_1.Controller)(),
+    __metadata("design:paramtypes", [typeof (_a = typeof create_vehicle_use_case_1.CreateVehicleUseCase !== "undefined" && create_vehicle_use_case_1.CreateVehicleUseCase) === "function" ? _a : Object, typeof (_b = typeof find_vehicle_use_case_1.FindVehicleUseCase !== "undefined" && find_vehicle_use_case_1.FindVehicleUseCase) === "function" ? _b : Object, typeof (_c = typeof find_all_vehicles_use_case_1.FindAllVehiclesUseCase !== "undefined" && find_all_vehicles_use_case_1.FindAllVehiclesUseCase) === "function" ? _c : Object, typeof (_d = typeof update_vehicle_status_use_case_1.UpdateVehicleStatusUseCase !== "undefined" && update_vehicle_status_use_case_1.UpdateVehicleStatusUseCase) === "function" ? _d : Object, typeof (_e = typeof update_vehicle_use_case_1.UpdateVehicleUseCase !== "undefined" && update_vehicle_use_case_1.UpdateVehicleUseCase) === "function" ? _e : Object])
+], VehiclesController);
+
+
+/***/ }),
+/* 51 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.RoutesModule = void 0;
+const common_1 = __webpack_require__(4);
+const route_repository_1 = __webpack_require__(52);
+const supabase_route_repository_1 = __webpack_require__(53);
+const create_route_use_case_1 = __webpack_require__(55);
+const find_route_use_case_1 = __webpack_require__(56);
+const find_all_routes_use_case_1 = __webpack_require__(57);
+const update_route_use_case_1 = __webpack_require__(58);
+const routes_controller_1 = __webpack_require__(59);
+let RoutesModule = class RoutesModule {
+};
+exports.RoutesModule = RoutesModule;
+exports.RoutesModule = RoutesModule = __decorate([
+    (0, common_1.Module)({
+        controllers: [routes_controller_1.RoutesController],
+        providers: [
+            { provide: route_repository_1.ROUTE_REPOSITORY, useClass: supabase_route_repository_1.SupabaseRouteRepository },
+            create_route_use_case_1.CreateRouteUseCase,
+            find_route_use_case_1.FindRouteUseCase,
+            find_all_routes_use_case_1.FindAllRoutesUseCase,
+            update_route_use_case_1.UpdateRouteUseCase,
+        ],
+        exports: [route_repository_1.ROUTE_REPOSITORY],
+    })
+], RoutesModule);
+
+
+/***/ }),
+/* 52 */
+/***/ ((__unused_webpack_module, exports) => {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.ROUTE_REPOSITORY = void 0;
+exports.ROUTE_REPOSITORY = 'ROUTE_REPOSITORY';
+
+
+/***/ }),
+/* 53 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+var _a;
+Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.SupabaseRouteRepository = void 0;
 const common_1 = __webpack_require__(4);
 const supabase_js_1 = __webpack_require__(8);
-const route_entity_1 = __webpack_require__(44);
+const route_entity_1 = __webpack_require__(54);
 let SupabaseRouteRepository = class SupabaseRouteRepository {
     supabase;
     constructor(supabase) {
@@ -983,7 +1518,7 @@ exports.SupabaseRouteRepository = SupabaseRouteRepository = __decorate([
 
 
 /***/ }),
-/* 44 */
+/* 54 */
 /***/ ((__unused_webpack_module, exports) => {
 
 
@@ -1004,7 +1539,248 @@ exports.Route = Route;
 
 
 /***/ }),
-/* 45 */
+/* 55 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.CreateRouteUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const route_repository_1 = __webpack_require__(52);
+let CreateRouteUseCase = class CreateRouteUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    execute(dto) {
+        return this.repo.create(dto);
+    }
+};
+exports.CreateRouteUseCase = CreateRouteUseCase;
+exports.CreateRouteUseCase = CreateRouteUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(route_repository_1.ROUTE_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], CreateRouteUseCase);
+
+
+/***/ }),
+/* 56 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.FindRouteUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const route_repository_1 = __webpack_require__(52);
+let FindRouteUseCase = class FindRouteUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    async execute(id) {
+        const route = await this.repo.findById(id);
+        if (!route)
+            throw new common_1.NotFoundException(`Route ${id} not found`);
+        return route;
+    }
+};
+exports.FindRouteUseCase = FindRouteUseCase;
+exports.FindRouteUseCase = FindRouteUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(route_repository_1.ROUTE_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], FindRouteUseCase);
+
+
+/***/ }),
+/* 57 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.FindAllRoutesUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const route_repository_1 = __webpack_require__(52);
+let FindAllRoutesUseCase = class FindAllRoutesUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    execute() {
+        return this.repo.findAll();
+    }
+};
+exports.FindAllRoutesUseCase = FindAllRoutesUseCase;
+exports.FindAllRoutesUseCase = FindAllRoutesUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(route_repository_1.ROUTE_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], FindAllRoutesUseCase);
+
+
+/***/ }),
+/* 58 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.UpdateRouteUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const route_repository_1 = __webpack_require__(52);
+let UpdateRouteUseCase = class UpdateRouteUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    execute(id, partial) {
+        return this.repo.update(id, partial);
+    }
+};
+exports.UpdateRouteUseCase = UpdateRouteUseCase;
+exports.UpdateRouteUseCase = UpdateRouteUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(route_repository_1.ROUTE_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], UpdateRouteUseCase);
+
+
+/***/ }),
+/* 59 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+var _a, _b, _c, _d, _e;
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.RoutesController = void 0;
+const common_1 = __webpack_require__(4);
+const microservices_1 = __webpack_require__(2);
+const contracts_1 = __webpack_require__(21);
+const domain_1 = __webpack_require__(28);
+const create_route_use_case_1 = __webpack_require__(55);
+const find_route_use_case_1 = __webpack_require__(56);
+const find_all_routes_use_case_1 = __webpack_require__(57);
+const update_route_use_case_1 = __webpack_require__(58);
+let RoutesController = class RoutesController {
+    createRoute;
+    findRoute;
+    findAllRoutes;
+    updateRoute;
+    constructor(createRoute, findRoute, findAllRoutes, updateRoute) {
+        this.createRoute = createRoute;
+        this.findRoute = findRoute;
+        this.findAllRoutes = findAllRoutes;
+        this.updateRoute = updateRoute;
+    }
+    create(dto) {
+        return this.createRoute.execute(dto);
+    }
+    findOne(payload) {
+        return this.findRoute.execute(payload.id);
+    }
+    findAll() {
+        return this.findAllRoutes.execute();
+    }
+    update(payload) {
+        return this.updateRoute.execute(payload.id, payload.data);
+    }
+};
+exports.RoutesController = RoutesController;
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.ROUTES_PATTERNS.CREATE),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [typeof (_e = typeof domain_1.CreateRouteDto !== "undefined" && domain_1.CreateRouteDto) === "function" ? _e : Object]),
+    __metadata("design:returntype", void 0)
+], RoutesController.prototype, "create", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.ROUTES_PATTERNS.FIND_ONE),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], RoutesController.prototype, "findOne", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.ROUTES_PATTERNS.FIND_ALL),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], RoutesController.prototype, "findAll", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.ROUTES_PATTERNS.UPDATE),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], RoutesController.prototype, "update", null);
+exports.RoutesController = RoutesController = __decorate([
+    (0, common_1.Controller)(),
+    __metadata("design:paramtypes", [typeof (_a = typeof create_route_use_case_1.CreateRouteUseCase !== "undefined" && create_route_use_case_1.CreateRouteUseCase) === "function" ? _a : Object, typeof (_b = typeof find_route_use_case_1.FindRouteUseCase !== "undefined" && find_route_use_case_1.FindRouteUseCase) === "function" ? _b : Object, typeof (_c = typeof find_all_routes_use_case_1.FindAllRoutesUseCase !== "undefined" && find_all_routes_use_case_1.FindAllRoutesUseCase) === "function" ? _c : Object, typeof (_d = typeof update_route_use_case_1.UpdateRouteUseCase !== "undefined" && update_route_use_case_1.UpdateRouteUseCase) === "function" ? _d : Object])
+], RoutesController);
+
+
+/***/ }),
+/* 60 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -1017,21 +1793,35 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.SchedulesModule = void 0;
 const common_1 = __webpack_require__(4);
-const schedule_repository_1 = __webpack_require__(46);
-const supabase_schedule_repository_1 = __webpack_require__(47);
+const schedule_repository_1 = __webpack_require__(61);
+const supabase_schedule_repository_1 = __webpack_require__(62);
+const create_schedule_use_case_1 = __webpack_require__(64);
+const find_schedule_use_case_1 = __webpack_require__(65);
+const find_all_schedules_use_case_1 = __webpack_require__(66);
+const find_today_schedules_use_case_1 = __webpack_require__(67);
+const update_schedule_use_case_1 = __webpack_require__(68);
+const schedules_controller_1 = __webpack_require__(69);
 let SchedulesModule = class SchedulesModule {
 };
 exports.SchedulesModule = SchedulesModule;
 exports.SchedulesModule = SchedulesModule = __decorate([
     (0, common_1.Module)({
-        providers: [{ provide: schedule_repository_1.SCHEDULE_REPOSITORY, useClass: supabase_schedule_repository_1.SupabaseScheduleRepository }],
+        controllers: [schedules_controller_1.SchedulesController],
+        providers: [
+            { provide: schedule_repository_1.SCHEDULE_REPOSITORY, useClass: supabase_schedule_repository_1.SupabaseScheduleRepository },
+            create_schedule_use_case_1.CreateScheduleUseCase,
+            find_schedule_use_case_1.FindScheduleUseCase,
+            find_all_schedules_use_case_1.FindAllSchedulesUseCase,
+            find_today_schedules_use_case_1.FindTodaySchedulesUseCase,
+            update_schedule_use_case_1.UpdateScheduleUseCase,
+        ],
         exports: [schedule_repository_1.SCHEDULE_REPOSITORY],
     })
 ], SchedulesModule);
 
 
 /***/ }),
-/* 46 */
+/* 61 */
 /***/ ((__unused_webpack_module, exports) => {
 
 
@@ -1041,7 +1831,7 @@ exports.SCHEDULE_REPOSITORY = 'SCHEDULE_REPOSITORY';
 
 
 /***/ }),
-/* 47 */
+/* 62 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -1062,7 +1852,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.SupabaseScheduleRepository = void 0;
 const common_1 = __webpack_require__(4);
 const supabase_js_1 = __webpack_require__(8);
-const schedule_entity_1 = __webpack_require__(48);
+const schedule_entity_1 = __webpack_require__(63);
 let SupabaseScheduleRepository = class SupabaseScheduleRepository {
     supabase;
     constructor(supabase) {
@@ -1135,7 +1925,7 @@ exports.SupabaseScheduleRepository = SupabaseScheduleRepository = __decorate([
 
 
 /***/ }),
-/* 48 */
+/* 63 */
 /***/ ((__unused_webpack_module, exports) => {
 
 
@@ -1156,7 +1946,299 @@ exports.Schedule = Schedule;
 
 
 /***/ }),
-/* 49 */
+/* 64 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.CreateScheduleUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const schedule_repository_1 = __webpack_require__(61);
+let CreateScheduleUseCase = class CreateScheduleUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    execute(dto) {
+        return this.repo.create(dto);
+    }
+};
+exports.CreateScheduleUseCase = CreateScheduleUseCase;
+exports.CreateScheduleUseCase = CreateScheduleUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(schedule_repository_1.SCHEDULE_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], CreateScheduleUseCase);
+
+
+/***/ }),
+/* 65 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.FindScheduleUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const schedule_repository_1 = __webpack_require__(61);
+let FindScheduleUseCase = class FindScheduleUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    async execute(id) {
+        const schedule = await this.repo.findById(id);
+        if (!schedule)
+            throw new common_1.NotFoundException(`Schedule ${id} not found`);
+        return schedule;
+    }
+};
+exports.FindScheduleUseCase = FindScheduleUseCase;
+exports.FindScheduleUseCase = FindScheduleUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(schedule_repository_1.SCHEDULE_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], FindScheduleUseCase);
+
+
+/***/ }),
+/* 66 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.FindAllSchedulesUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const schedule_repository_1 = __webpack_require__(61);
+let FindAllSchedulesUseCase = class FindAllSchedulesUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    execute() {
+        return this.repo.findAll();
+    }
+};
+exports.FindAllSchedulesUseCase = FindAllSchedulesUseCase;
+exports.FindAllSchedulesUseCase = FindAllSchedulesUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(schedule_repository_1.SCHEDULE_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], FindAllSchedulesUseCase);
+
+
+/***/ }),
+/* 67 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.FindTodaySchedulesUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const schedule_repository_1 = __webpack_require__(61);
+let FindTodaySchedulesUseCase = class FindTodaySchedulesUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    execute() {
+        const today = new Date().getDay();
+        return this.repo.findToday(today);
+    }
+};
+exports.FindTodaySchedulesUseCase = FindTodaySchedulesUseCase;
+exports.FindTodaySchedulesUseCase = FindTodaySchedulesUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(schedule_repository_1.SCHEDULE_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], FindTodaySchedulesUseCase);
+
+
+/***/ }),
+/* 68 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.UpdateScheduleUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const schedule_repository_1 = __webpack_require__(61);
+let UpdateScheduleUseCase = class UpdateScheduleUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    execute(id, partial) {
+        return this.repo.update(id, partial);
+    }
+};
+exports.UpdateScheduleUseCase = UpdateScheduleUseCase;
+exports.UpdateScheduleUseCase = UpdateScheduleUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(schedule_repository_1.SCHEDULE_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], UpdateScheduleUseCase);
+
+
+/***/ }),
+/* 69 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+var _a, _b, _c, _d, _e, _f;
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.SchedulesController = void 0;
+const common_1 = __webpack_require__(4);
+const microservices_1 = __webpack_require__(2);
+const contracts_1 = __webpack_require__(21);
+const domain_1 = __webpack_require__(28);
+const create_schedule_use_case_1 = __webpack_require__(64);
+const find_schedule_use_case_1 = __webpack_require__(65);
+const find_all_schedules_use_case_1 = __webpack_require__(66);
+const find_today_schedules_use_case_1 = __webpack_require__(67);
+const update_schedule_use_case_1 = __webpack_require__(68);
+let SchedulesController = class SchedulesController {
+    createSchedule;
+    findSchedule;
+    findAllSchedules;
+    findTodaySchedules;
+    updateSchedule;
+    constructor(createSchedule, findSchedule, findAllSchedules, findTodaySchedules, updateSchedule) {
+        this.createSchedule = createSchedule;
+        this.findSchedule = findSchedule;
+        this.findAllSchedules = findAllSchedules;
+        this.findTodaySchedules = findTodaySchedules;
+        this.updateSchedule = updateSchedule;
+    }
+    create(dto) {
+        return this.createSchedule.execute(dto);
+    }
+    findOne(payload) {
+        return this.findSchedule.execute(payload.id);
+    }
+    findAll() {
+        return this.findAllSchedules.execute();
+    }
+    findToday() {
+        return this.findTodaySchedules.execute();
+    }
+    update(payload) {
+        return this.updateSchedule.execute(payload.id, payload.data);
+    }
+};
+exports.SchedulesController = SchedulesController;
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.SCHEDULES_PATTERNS.CREATE),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [typeof (_f = typeof domain_1.CreateScheduleDto !== "undefined" && domain_1.CreateScheduleDto) === "function" ? _f : Object]),
+    __metadata("design:returntype", void 0)
+], SchedulesController.prototype, "create", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.SCHEDULES_PATTERNS.FIND_ONE),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], SchedulesController.prototype, "findOne", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.SCHEDULES_PATTERNS.FIND_ALL),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], SchedulesController.prototype, "findAll", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.SCHEDULES_PATTERNS.FIND_TODAY),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], SchedulesController.prototype, "findToday", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.SCHEDULES_PATTERNS.UPDATE),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], SchedulesController.prototype, "update", null);
+exports.SchedulesController = SchedulesController = __decorate([
+    (0, common_1.Controller)(),
+    __metadata("design:paramtypes", [typeof (_a = typeof create_schedule_use_case_1.CreateScheduleUseCase !== "undefined" && create_schedule_use_case_1.CreateScheduleUseCase) === "function" ? _a : Object, typeof (_b = typeof find_schedule_use_case_1.FindScheduleUseCase !== "undefined" && find_schedule_use_case_1.FindScheduleUseCase) === "function" ? _b : Object, typeof (_c = typeof find_all_schedules_use_case_1.FindAllSchedulesUseCase !== "undefined" && find_all_schedules_use_case_1.FindAllSchedulesUseCase) === "function" ? _c : Object, typeof (_d = typeof find_today_schedules_use_case_1.FindTodaySchedulesUseCase !== "undefined" && find_today_schedules_use_case_1.FindTodaySchedulesUseCase) === "function" ? _d : Object, typeof (_e = typeof update_schedule_use_case_1.UpdateScheduleUseCase !== "undefined" && update_schedule_use_case_1.UpdateScheduleUseCase) === "function" ? _e : Object])
+], SchedulesController);
+
+
+/***/ }),
+/* 70 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -1169,21 +2251,37 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.CollectionsModule = void 0;
 const common_1 = __webpack_require__(4);
-const collection_repository_1 = __webpack_require__(50);
-const supabase_collection_repository_1 = __webpack_require__(51);
+const collection_repository_1 = __webpack_require__(71);
+const supabase_collection_repository_1 = __webpack_require__(72);
+const create_collection_use_case_1 = __webpack_require__(74);
+const find_collection_use_case_1 = __webpack_require__(75);
+const find_all_collections_use_case_1 = __webpack_require__(76);
+const find_active_collections_use_case_1 = __webpack_require__(77);
+const start_collection_use_case_1 = __webpack_require__(78);
+const end_collection_use_case_1 = __webpack_require__(79);
+const collections_controller_1 = __webpack_require__(80);
 let CollectionsModule = class CollectionsModule {
 };
 exports.CollectionsModule = CollectionsModule;
 exports.CollectionsModule = CollectionsModule = __decorate([
     (0, common_1.Module)({
-        providers: [{ provide: collection_repository_1.COLLECTION_REPOSITORY, useClass: supabase_collection_repository_1.SupabaseCollectionRepository }],
+        controllers: [collections_controller_1.CollectionsController],
+        providers: [
+            { provide: collection_repository_1.COLLECTION_REPOSITORY, useClass: supabase_collection_repository_1.SupabaseCollectionRepository },
+            create_collection_use_case_1.CreateCollectionUseCase,
+            find_collection_use_case_1.FindCollectionUseCase,
+            find_all_collections_use_case_1.FindAllCollectionsUseCase,
+            find_active_collections_use_case_1.FindActiveCollectionsUseCase,
+            start_collection_use_case_1.StartCollectionUseCase,
+            end_collection_use_case_1.EndCollectionUseCase,
+        ],
         exports: [collection_repository_1.COLLECTION_REPOSITORY],
     })
 ], CollectionsModule);
 
 
 /***/ }),
-/* 50 */
+/* 71 */
 /***/ ((__unused_webpack_module, exports) => {
 
 
@@ -1193,7 +2291,7 @@ exports.COLLECTION_REPOSITORY = 'COLLECTION_REPOSITORY';
 
 
 /***/ }),
-/* 51 */
+/* 72 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -1214,7 +2312,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.SupabaseCollectionRepository = void 0;
 const common_1 = __webpack_require__(4);
 const supabase_js_1 = __webpack_require__(8);
-const collection_entity_1 = __webpack_require__(52);
+const collection_entity_1 = __webpack_require__(73);
 let SupabaseCollectionRepository = class SupabaseCollectionRepository {
     supabase;
     constructor(supabase) {
@@ -1298,7 +2396,7 @@ exports.SupabaseCollectionRepository = SupabaseCollectionRepository = __decorate
 
 
 /***/ }),
-/* 52 */
+/* 73 */
 /***/ ((__unused_webpack_module, exports) => {
 
 
@@ -1322,7 +2420,350 @@ exports.Collection = Collection;
 
 
 /***/ }),
-/* 53 */
+/* 74 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.CreateCollectionUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const collection_repository_1 = __webpack_require__(71);
+let CreateCollectionUseCase = class CreateCollectionUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    execute(dto) {
+        return this.repo.create(dto);
+    }
+};
+exports.CreateCollectionUseCase = CreateCollectionUseCase;
+exports.CreateCollectionUseCase = CreateCollectionUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(collection_repository_1.COLLECTION_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], CreateCollectionUseCase);
+
+
+/***/ }),
+/* 75 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.FindCollectionUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const collection_repository_1 = __webpack_require__(71);
+let FindCollectionUseCase = class FindCollectionUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    async execute(id) {
+        const collection = await this.repo.findById(id);
+        if (!collection)
+            throw new common_1.NotFoundException(`Collection ${id} not found`);
+        return collection;
+    }
+};
+exports.FindCollectionUseCase = FindCollectionUseCase;
+exports.FindCollectionUseCase = FindCollectionUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(collection_repository_1.COLLECTION_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], FindCollectionUseCase);
+
+
+/***/ }),
+/* 76 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.FindAllCollectionsUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const collection_repository_1 = __webpack_require__(71);
+let FindAllCollectionsUseCase = class FindAllCollectionsUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    execute(filters) {
+        return this.repo.findAll(filters);
+    }
+};
+exports.FindAllCollectionsUseCase = FindAllCollectionsUseCase;
+exports.FindAllCollectionsUseCase = FindAllCollectionsUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(collection_repository_1.COLLECTION_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], FindAllCollectionsUseCase);
+
+
+/***/ }),
+/* 77 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.FindActiveCollectionsUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const collection_repository_1 = __webpack_require__(71);
+let FindActiveCollectionsUseCase = class FindActiveCollectionsUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    execute() {
+        return this.repo.findActive();
+    }
+};
+exports.FindActiveCollectionsUseCase = FindActiveCollectionsUseCase;
+exports.FindActiveCollectionsUseCase = FindActiveCollectionsUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(collection_repository_1.COLLECTION_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], FindActiveCollectionsUseCase);
+
+
+/***/ }),
+/* 78 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.StartCollectionUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const collection_repository_1 = __webpack_require__(71);
+let StartCollectionUseCase = class StartCollectionUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    execute(id) {
+        return this.repo.start(id);
+    }
+};
+exports.StartCollectionUseCase = StartCollectionUseCase;
+exports.StartCollectionUseCase = StartCollectionUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(collection_repository_1.COLLECTION_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], StartCollectionUseCase);
+
+
+/***/ }),
+/* 79 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.EndCollectionUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const collection_repository_1 = __webpack_require__(71);
+let EndCollectionUseCase = class EndCollectionUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    execute(id) {
+        return this.repo.end(id);
+    }
+};
+exports.EndCollectionUseCase = EndCollectionUseCase;
+exports.EndCollectionUseCase = EndCollectionUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(collection_repository_1.COLLECTION_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], EndCollectionUseCase);
+
+
+/***/ }),
+/* 80 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+var _a, _b, _c, _d, _e, _f, _g;
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.CollectionsController = void 0;
+const common_1 = __webpack_require__(4);
+const microservices_1 = __webpack_require__(2);
+const contracts_1 = __webpack_require__(21);
+const domain_1 = __webpack_require__(28);
+const create_collection_use_case_1 = __webpack_require__(74);
+const find_collection_use_case_1 = __webpack_require__(75);
+const find_all_collections_use_case_1 = __webpack_require__(76);
+const find_active_collections_use_case_1 = __webpack_require__(77);
+const start_collection_use_case_1 = __webpack_require__(78);
+const end_collection_use_case_1 = __webpack_require__(79);
+let CollectionsController = class CollectionsController {
+    createCollection;
+    findCollection;
+    findAllCollections;
+    findActiveCollections;
+    startCollection;
+    endCollection;
+    constructor(createCollection, findCollection, findAllCollections, findActiveCollections, startCollection, endCollection) {
+        this.createCollection = createCollection;
+        this.findCollection = findCollection;
+        this.findAllCollections = findAllCollections;
+        this.findActiveCollections = findActiveCollections;
+        this.startCollection = startCollection;
+        this.endCollection = endCollection;
+    }
+    create(dto) {
+        return this.createCollection.execute(dto);
+    }
+    findOne(payload) {
+        return this.findCollection.execute(payload.id);
+    }
+    findAll(filters) {
+        return this.findAllCollections.execute(filters);
+    }
+    findActive() {
+        return this.findActiveCollections.execute();
+    }
+    start(payload) {
+        return this.startCollection.execute(payload.id);
+    }
+    end(payload) {
+        return this.endCollection.execute(payload.id);
+    }
+};
+exports.CollectionsController = CollectionsController;
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.COLLECTIONS_PATTERNS.CREATE),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [typeof (_g = typeof domain_1.CreateCollectionDto !== "undefined" && domain_1.CreateCollectionDto) === "function" ? _g : Object]),
+    __metadata("design:returntype", void 0)
+], CollectionsController.prototype, "create", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.COLLECTIONS_PATTERNS.FIND_ONE),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], CollectionsController.prototype, "findOne", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.COLLECTIONS_PATTERNS.FIND_ALL),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], CollectionsController.prototype, "findAll", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.COLLECTIONS_PATTERNS.FIND_ACTIVE),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], CollectionsController.prototype, "findActive", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.COLLECTIONS_PATTERNS.START),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], CollectionsController.prototype, "start", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.COLLECTIONS_PATTERNS.END),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], CollectionsController.prototype, "end", null);
+exports.CollectionsController = CollectionsController = __decorate([
+    (0, common_1.Controller)(),
+    __metadata("design:paramtypes", [typeof (_a = typeof create_collection_use_case_1.CreateCollectionUseCase !== "undefined" && create_collection_use_case_1.CreateCollectionUseCase) === "function" ? _a : Object, typeof (_b = typeof find_collection_use_case_1.FindCollectionUseCase !== "undefined" && find_collection_use_case_1.FindCollectionUseCase) === "function" ? _b : Object, typeof (_c = typeof find_all_collections_use_case_1.FindAllCollectionsUseCase !== "undefined" && find_all_collections_use_case_1.FindAllCollectionsUseCase) === "function" ? _c : Object, typeof (_d = typeof find_active_collections_use_case_1.FindActiveCollectionsUseCase !== "undefined" && find_active_collections_use_case_1.FindActiveCollectionsUseCase) === "function" ? _d : Object, typeof (_e = typeof start_collection_use_case_1.StartCollectionUseCase !== "undefined" && start_collection_use_case_1.StartCollectionUseCase) === "function" ? _e : Object, typeof (_f = typeof end_collection_use_case_1.EndCollectionUseCase !== "undefined" && end_collection_use_case_1.EndCollectionUseCase) === "function" ? _f : Object])
+], CollectionsController);
+
+
+/***/ }),
+/* 81 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -1335,13 +2776,15 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.GpsModule = void 0;
 const common_1 = __webpack_require__(4);
-const gps_realtime_repository_1 = __webpack_require__(54);
-const gps_log_repository_1 = __webpack_require__(55);
-const redis_gps_repository_1 = __webpack_require__(56);
-const supabase_gps_log_repository_1 = __webpack_require__(57);
-const gps_flush_service_1 = __webpack_require__(59);
-const record_gps_ping_use_case_1 = __webpack_require__(60);
-const gps_controller_1 = __webpack_require__(61);
+const gps_realtime_repository_1 = __webpack_require__(82);
+const gps_log_repository_1 = __webpack_require__(83);
+const redis_gps_repository_1 = __webpack_require__(84);
+const supabase_gps_log_repository_1 = __webpack_require__(85);
+const gps_flush_service_1 = __webpack_require__(87);
+const record_gps_ping_use_case_1 = __webpack_require__(88);
+const get_live_gps_use_case_1 = __webpack_require__(89);
+const get_gps_history_use_case_1 = __webpack_require__(90);
+const gps_controller_1 = __webpack_require__(91);
 let GpsModule = class GpsModule {
 };
 exports.GpsModule = GpsModule;
@@ -1353,6 +2796,8 @@ exports.GpsModule = GpsModule = __decorate([
             { provide: gps_log_repository_1.GPS_LOG_REPOSITORY, useClass: supabase_gps_log_repository_1.SupabaseGpsLogRepository },
             gps_flush_service_1.GpsFlushService,
             record_gps_ping_use_case_1.RecordGpsPingUseCase,
+            get_live_gps_use_case_1.GetLiveGpsUseCase,
+            get_gps_history_use_case_1.GetGpsHistoryUseCase,
         ],
         exports: [gps_realtime_repository_1.GPS_REALTIME_REPOSITORY, gps_log_repository_1.GPS_LOG_REPOSITORY],
     })
@@ -1360,7 +2805,7 @@ exports.GpsModule = GpsModule = __decorate([
 
 
 /***/ }),
-/* 54 */
+/* 82 */
 /***/ ((__unused_webpack_module, exports) => {
 
 
@@ -1370,7 +2815,7 @@ exports.GPS_REALTIME_REPOSITORY = 'GPS_REALTIME_REPOSITORY';
 
 
 /***/ }),
-/* 55 */
+/* 83 */
 /***/ ((__unused_webpack_module, exports) => {
 
 
@@ -1380,7 +2825,7 @@ exports.GPS_LOG_REPOSITORY = 'GPS_LOG_REPOSITORY';
 
 
 /***/ }),
-/* 56 */
+/* 84 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -1443,7 +2888,7 @@ exports.RedisGpsRepository = RedisGpsRepository = __decorate([
 
 
 /***/ }),
-/* 57 */
+/* 85 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -1464,7 +2909,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.SupabaseGpsLogRepository = void 0;
 const common_1 = __webpack_require__(4);
 const supabase_js_1 = __webpack_require__(8);
-const gps_log_entity_1 = __webpack_require__(58);
+const gps_log_entity_1 = __webpack_require__(86);
 let SupabaseGpsLogRepository = class SupabaseGpsLogRepository {
     supabase;
     constructor(supabase) {
@@ -1518,7 +2963,7 @@ exports.SupabaseGpsLogRepository = SupabaseGpsLogRepository = __decorate([
 
 
 /***/ }),
-/* 58 */
+/* 86 */
 /***/ ((__unused_webpack_module, exports) => {
 
 
@@ -1539,7 +2984,7 @@ exports.GpsLog = GpsLog;
 
 
 /***/ }),
-/* 59 */
+/* 87 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -1560,8 +3005,8 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.GpsFlushService = void 0;
 const common_1 = __webpack_require__(4);
 const schedule_1 = __webpack_require__(6);
-const gps_realtime_repository_1 = __webpack_require__(54);
-const gps_log_repository_1 = __webpack_require__(55);
+const gps_realtime_repository_1 = __webpack_require__(82);
+const gps_log_repository_1 = __webpack_require__(83);
 let GpsFlushService = class GpsFlushService {
     realtimeRepo;
     logRepo;
@@ -1588,7 +3033,7 @@ exports.GpsFlushService = GpsFlushService = __decorate([
 
 
 /***/ }),
-/* 60 */
+/* 88 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -1607,7 +3052,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.RecordGpsPingUseCase = void 0;
 const common_1 = __webpack_require__(4);
-const gps_realtime_repository_1 = __webpack_require__(54);
+const gps_realtime_repository_1 = __webpack_require__(82);
 let RecordGpsPingUseCase = class RecordGpsPingUseCase {
     realtimeRepo;
     constructor(realtimeRepo) {
@@ -1626,7 +3071,7 @@ exports.RecordGpsPingUseCase = RecordGpsPingUseCase = __decorate([
 
 
 /***/ }),
-/* 61 */
+/* 89 */
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -1642,21 +3087,109 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-var _a, _b;
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.GetLiveGpsUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const gps_realtime_repository_1 = __webpack_require__(82);
+let GetLiveGpsUseCase = class GetLiveGpsUseCase {
+    realtimeRepo;
+    constructor(realtimeRepo) {
+        this.realtimeRepo = realtimeRepo;
+    }
+    execute() {
+        return this.realtimeRepo.getLive();
+    }
+};
+exports.GetLiveGpsUseCase = GetLiveGpsUseCase;
+exports.GetLiveGpsUseCase = GetLiveGpsUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(gps_realtime_repository_1.GPS_REALTIME_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], GetLiveGpsUseCase);
+
+
+/***/ }),
+/* 90 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.GetGpsHistoryUseCase = void 0;
+const common_1 = __webpack_require__(4);
+const gps_log_repository_1 = __webpack_require__(83);
+let GetGpsHistoryUseCase = class GetGpsHistoryUseCase {
+    logRepo;
+    constructor(logRepo) {
+        this.logRepo = logRepo;
+    }
+    execute(vehicleId, from, to) {
+        return this.logRepo.getHistory(vehicleId, new Date(from), new Date(to));
+    }
+};
+exports.GetGpsHistoryUseCase = GetGpsHistoryUseCase;
+exports.GetGpsHistoryUseCase = GetGpsHistoryUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(gps_log_repository_1.GPS_LOG_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], GetGpsHistoryUseCase);
+
+
+/***/ }),
+/* 91 */
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+var _a, _b, _c, _d;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.GpsController = void 0;
 const common_1 = __webpack_require__(4);
 const microservices_1 = __webpack_require__(2);
 const contracts_1 = __webpack_require__(21);
 const domain_1 = __webpack_require__(28);
-const record_gps_ping_use_case_1 = __webpack_require__(60);
+const record_gps_ping_use_case_1 = __webpack_require__(88);
+const get_live_gps_use_case_1 = __webpack_require__(89);
+const get_gps_history_use_case_1 = __webpack_require__(90);
 let GpsController = class GpsController {
     recordPing;
-    constructor(recordPing) {
+    getLive;
+    getHistory;
+    constructor(recordPing, getLive, getHistory) {
         this.recordPing = recordPing;
+        this.getLive = getLive;
+        this.getHistory = getHistory;
     }
     ping(dto) {
         return this.recordPing.execute(dto);
+    }
+    live() {
+        return this.getLive.execute();
+    }
+    history(payload) {
+        return this.getHistory.execute(payload.vehicleId, payload.from, payload.to);
     }
 };
 exports.GpsController = GpsController;
@@ -1664,12 +3197,25 @@ __decorate([
     (0, microservices_1.MessagePattern)(contracts_1.GPS_PATTERNS.PING),
     __param(0, (0, microservices_1.Payload)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [typeof (_b = typeof domain_1.GpsPingDto !== "undefined" && domain_1.GpsPingDto) === "function" ? _b : Object]),
+    __metadata("design:paramtypes", [typeof (_d = typeof domain_1.GpsPingDto !== "undefined" && domain_1.GpsPingDto) === "function" ? _d : Object]),
     __metadata("design:returntype", void 0)
 ], GpsController.prototype, "ping", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.GPS_PATTERNS.GET_LIVE),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], GpsController.prototype, "live", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.GPS_PATTERNS.GET_HISTORY),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], GpsController.prototype, "history", null);
 exports.GpsController = GpsController = __decorate([
     (0, common_1.Controller)(),
-    __metadata("design:paramtypes", [typeof (_a = typeof record_gps_ping_use_case_1.RecordGpsPingUseCase !== "undefined" && record_gps_ping_use_case_1.RecordGpsPingUseCase) === "function" ? _a : Object])
+    __metadata("design:paramtypes", [typeof (_a = typeof record_gps_ping_use_case_1.RecordGpsPingUseCase !== "undefined" && record_gps_ping_use_case_1.RecordGpsPingUseCase) === "function" ? _a : Object, typeof (_b = typeof get_live_gps_use_case_1.GetLiveGpsUseCase !== "undefined" && get_live_gps_use_case_1.GetLiveGpsUseCase) === "function" ? _b : Object, typeof (_c = typeof get_gps_history_use_case_1.GetGpsHistoryUseCase !== "undefined" && get_gps_history_use_case_1.GetGpsHistoryUseCase) === "function" ? _c : Object])
 ], GpsController);
 
 
