@@ -44,10 +44,15 @@ export class GpsFlushService {
 
     try {
       await this.logRepo.flush(logs);
-      await this.realtimeRepo.trimBuffer(vehicleId, count);
     } catch (err) {
       this.logger.error(`Flush failed for vehicle ${vehicleId}, retrying next tick`, err);
       throw err;
+    }
+
+    try {
+      await this.realtimeRepo.trimBuffer(vehicleId, count);
+    } catch (trimErr) {
+      this.logger.error(`trimBuffer failed for vehicle ${vehicleId} — duplicates possible next tick`, trimErr);
     }
   }
 }

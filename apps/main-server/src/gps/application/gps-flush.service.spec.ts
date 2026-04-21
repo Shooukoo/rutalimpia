@@ -18,6 +18,7 @@ describe('GpsFlushService', () => {
     jest.clearAllMocks();
     jest.spyOn(Logger.prototype, 'log').mockImplementation(() => {});
     jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
     service = new GpsFlushService(mockRealtimeRepo as any, mockLogRepo as any);
   });
 
@@ -69,6 +70,18 @@ describe('GpsFlushService', () => {
     await service.flushGpsBuffer();
 
     expect(mockRealtimeRepo.trimBuffer).not.toHaveBeenCalled();
+  });
+
+  it('trims buffer even when trimBuffer fails after successful flush', async () => {
+    const ping = { lat: 10, lng: 20, timestamp: '2026-04-21T10:00:00.000Z' };
+    mockRealtimeRepo.getBufferedVehicleIds.mockResolvedValue(['v1']);
+    mockRealtimeRepo.snapshotBuffer.mockResolvedValue({ count: 1, pings: [ping] });
+    mockLogRepo.flush.mockResolvedValue(undefined);
+    mockRealtimeRepo.trimBuffer.mockRejectedValue(new Error('Redis timeout'));
+
+    // should not throw — trim failure is swallowed
+    await expect(service.flushGpsBuffer()).resolves.not.toThrow();
+    expect(mockLogRepo.flush).toHaveBeenCalledTimes(1);
   });
 
   it('continues processing remaining vehicles when one fails (Promise.allSettled)', async () => {
