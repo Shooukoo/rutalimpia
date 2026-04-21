@@ -8,7 +8,13 @@ export class RedisGpsRepository implements IGpsRealtimeRepository {
   constructor(@Inject('REDIS_CLIENT') private readonly redis: Redis) {}
 
   async ping(dto: GpsPingDto): Promise<void> {
-    const payload = JSON.stringify({ lat: dto.lat, lng: dto.lng, accuracy: dto.accuracy, timestamp: dto.timestamp });
+    const payload = JSON.stringify({
+      lat: dto.lat,
+      lng: dto.lng,
+      accuracy: dto.accuracy,
+      timestamp: dto.timestamp,
+      collectionId: dto.collectionId,
+    });
     const posKey    = `vehicle:${dto.vehicleId}:position`;
     const bufferKey = `vehicle:${dto.vehicleId}:buffer`;
     await this.redis.set(posKey, payload, 'EX', 3600);

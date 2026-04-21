@@ -11,3 +11,11 @@ export interface IGpsLog {
   accuracy?: number;
   timestamp: Date;
 }
+
+export interface RawPing {
+  lat: number;
+  lng: number;
+  accuracy?: number;
+  timestamp: string;   // ISO 8601
+  collectionId?: string;
+}
