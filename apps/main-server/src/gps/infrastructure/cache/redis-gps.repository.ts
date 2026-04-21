@@ -1,10 +1,12 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import Redis from 'ioredis';
 import { GeoJsonPoint, GpsPingDto, RawPing } from '@app/domain';
 import { IGpsRealtimeRepository } from '../../domain/repositories/gps-realtime.repository';
 
 @Injectable()
 export class RedisGpsRepository implements IGpsRealtimeRepository {
+  private readonly logger = new Logger(RedisGpsRepository.name);
+
   constructor(@Inject('REDIS_CLIENT') private readonly redis: Redis) {}
 
   async ping(dto: GpsPingDto): Promise<void> {
@@ -39,7 +41,7 @@ export class RedisGpsRepository implements IGpsRealtimeRepository {
 
   async getBufferedVehicleIds(): Promise<string[]> {
     const keys = await this.redis.keys('vehicle:*:buffer');
-    return keys.map(k => k.split(':')[1]);
+    return keys.map(k => k.slice('vehicle:'.length, k.length - ':buffer'.length));
   }
 
   async snapshotBuffer(vehicleId: string): Promise<{ count: number; pings: RawPing[] }> {
@@ -47,7 +49,14 @@ export class RedisGpsRepository implements IGpsRealtimeRepository {
     const count = await this.redis.llen(key);
     if (count === 0) return { count: 0, pings: [] };
     const raw = await this.redis.lrange(key, 0, count - 1);
-    const pings = raw.map(r => JSON.parse(r) as RawPing);
+    const pings = raw.flatMap(r => {
+      try {
+        return [JSON.parse(r) as RawPing];
+      } catch {
+        this.logger.warn(`Skipping malformed GPS buffer entry: ${r}`);
+        return [];
+      }
+    });
     return { count, pings };
   }
 

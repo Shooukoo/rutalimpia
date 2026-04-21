@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { RedisGpsRepository } from './redis-gps.repository';
 
 const mockRedis = {
@@ -16,6 +17,7 @@ describe('RedisGpsRepository', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
     repo = new RedisGpsRepository(mockRedis as any);
   });
 
@@ -37,6 +39,15 @@ describe('RedisGpsRepository', () => {
       const result = await repo.snapshotBuffer('v1');
       expect(result).toEqual({ count: 0, pings: [] });
       expect(mockRedis.lrange).not.toHaveBeenCalled();
+    });
+
+    it('skips malformed JSON entries and returns valid ones', async () => {
+      const ping = { lat: 10, lng: 20, timestamp: '2026-04-21T10:00:00.000Z' };
+      mockRedis.llen.mockResolvedValue(2);
+      mockRedis.lrange.mockResolvedValue(['INVALID_JSON', JSON.stringify(ping)]);
+      const result = await repo.snapshotBuffer('v1');
+      expect(result.count).toBe(2);
+      expect(result.pings).toEqual([ping]);
     });
 
     it('returns parsed pings and calls LRANGE with correct bounds', async () => {
