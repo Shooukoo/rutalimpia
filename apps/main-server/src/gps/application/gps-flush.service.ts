@@ -1,5 +1,6 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import { GpsLog } from '../domain/entities/gps-log.entity';
 import type { IGpsRealtimeRepository } from '../domain/repositories/gps-realtime.repository';
 import { GPS_REALTIME_REPOSITORY } from '../domain/repositories/gps-realtime.repository';
 import type { IGpsLogRepository } from '../domain/repositories/gps-log.repository';
@@ -7,6 +8,8 @@ import { GPS_LOG_REPOSITORY } from '../domain/repositories/gps-log.repository';
 
 @Injectable()
 export class GpsFlushService {
+  private readonly logger = new Logger(GpsFlushService.name);
+
   constructor(
     @Inject(GPS_REALTIME_REPOSITORY) private readonly realtimeRepo: IGpsRealtimeRepository,
     @Inject(GPS_LOG_REPOSITORY)      private readonly logRepo: IGpsLogRepository,
@@ -14,6 +17,37 @@ export class GpsFlushService {
 
   @Cron(CronExpression.EVERY_MINUTE)
   async flushGpsBuffer(): Promise<void> {
-    // TODO Paso 4: drain vehicle:*:buffer keys → parse GpsLog[] → logRepo.flush()
+    const vehicleIds = await this.realtimeRepo.getBufferedVehicleIds();
+    if (vehicleIds.length === 0) return;
+
+    const results = await Promise.allSettled(
+      vehicleIds.map(id => this.flushVehicle(id)),
+    );
+
+    const flushed = results.filter(r => r.status === 'fulfilled').length;
+    const failed  = results.filter(r => r.status === 'rejected').length;
+    this.logger.log(`GPS flush: ${flushed} flushed, ${failed} failed`);
+  }
+
+  private async flushVehicle(vehicleId: string): Promise<void> {
+    const { count, pings } = await this.realtimeRepo.snapshotBuffer(vehicleId);
+    if (count === 0) return;
+
+    const logs = pings.map(p => new GpsLog({
+      id: '',
+      vehicleId,
+      collectionId: p.collectionId,
+      location: { type: 'Point', coordinates: [p.lng, p.lat] },
+      accuracy: p.accuracy,
+      timestamp: new Date(p.timestamp),
+    }));
+
+    try {
+      await this.logRepo.flush(logs);
+      await this.realtimeRepo.trimBuffer(vehicleId, count);
+    } catch (err) {
+      this.logger.error(`Flush failed for vehicle ${vehicleId}, retrying next tick`, err);
+      throw err;
+    }
   }
 }
