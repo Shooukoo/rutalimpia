@@ -1,4 +1,4 @@
-import { GeoJsonPoint, IGpsLog } from '@app/domain';
+import { GeoJsonPoint, GpsQuality, IGpsLog } from '@app/domain';
 
 export class GpsLog implements IGpsLog {
   id: string;
@@ -6,6 +6,9 @@ export class GpsLog implements IGpsLog {
   collectionId?: string;
   location: GeoJsonPoint;
   accuracy?: number;
+  batteryPct: number;
+  gpsQuality: GpsQuality;
+  gsmSignalDbm: number;
   timestamp: Date;
 
   constructor(data: IGpsLog) {

@@ -1,6 +1,6 @@
 import { Inject, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { SupabaseClient } from '@supabase/supabase-js';
-import { CreateVehicleDto, IVehicle, VehicleStatus } from '@app/domain';
+import { CreateVehicleDto, IVehicle, VehicleStatus, VehicleType } from '@app/domain';
 import { IVehicleRepository } from '../../domain/repositories/vehicle.repository';
 import { Vehicle } from '../../domain/entities/vehicle.entity';
 
@@ -11,7 +11,16 @@ export class SupabaseVehicleRepository implements IVehicleRepository {
   async create(dto: CreateVehicleDto): Promise<Vehicle> {
     const { data, error } = await this.supabase
       .from('vehicles')
-      .insert({ economic_number: dto.economicNumber, plates: dto.plates, brand: dto.brand, model: dto.model, year: dto.year })
+      .insert({
+        economic_number: dto.economicNumber,
+        plates: dto.plates,
+        type: dto.type,
+        capacity_tons: dto.capacityTons,
+        brand: dto.brand,
+        model: dto.model,
+        year: dto.year,
+        notes: dto.notes,
+      })
       .select()
       .single();
     this.handleError(error);
@@ -40,9 +49,12 @@ export class SupabaseVehicleRepository implements IVehicleRepository {
     const patch: Record<string, unknown> = {};
     if (partial.economicNumber) patch.economic_number = partial.economicNumber;
     if (partial.plates)  patch.plates  = partial.plates;
+    if (partial.type)    patch.type    = partial.type;
     if (partial.brand !== undefined)  patch.brand  = partial.brand;
     if (partial.model !== undefined)  patch.model  = partial.model;
     if (partial.year  !== undefined)  patch.year   = partial.year;
+    if (partial.capacityTons !== undefined) patch.capacity_tons = partial.capacityTons;
+    if (partial.notes !== undefined)  patch.notes  = partial.notes;
     const { data, error } = await this.supabase.from('vehicles').update(patch).eq('id', id).select().single();
     this.handleError(error);
     return new Vehicle(this.toEntity(data));
@@ -53,10 +65,13 @@ export class SupabaseVehicleRepository implements IVehicleRepository {
       id: row.id as string,
       economicNumber: row.economic_number as string,
       plates: row.plates as string,
+      type: row.type as VehicleType,
       status: row.status as VehicleStatus,
       brand: row.brand as string | undefined,
       model: row.model as string | undefined,
       year: row.year as number | undefined,
+      capacityTons: row.capacity_tons as number,
+      notes: row.notes as string | undefined,
       createdAt: new Date(row.created_at as string),
     };
   }

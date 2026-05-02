@@ -4,5 +4,6 @@ export const COLLECTIONS_PATTERNS = {
   FIND_ALL:    'collections.find-all',
   FIND_ACTIVE: 'collections.find-active',
   START:       'collections.start',
-  END:         'collections.end',
+  END:              'collections.end',
+  MARK_INCOMPLETE:  'collections.mark-incomplete',
 } as const;

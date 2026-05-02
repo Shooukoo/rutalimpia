@@ -1,6 +1,6 @@
 import { Inject, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { SupabaseClient } from '@supabase/supabase-js';
-import { GeoJsonPoint, IGpsLog } from '@app/domain';
+import { GeoJsonPoint, GpsQuality, IGpsLog } from '@app/domain';
 import { IGpsLogRepository } from '../../domain/repositories/gps-log.repository';
 import { GpsLog } from '../../domain/entities/gps-log.entity';
 
@@ -15,6 +15,9 @@ export class SupabaseGpsLogRepository implements IGpsLogRepository {
       collectionId: l.collectionId ?? null,
       location:     JSON.stringify(l.location),
       accuracy:     l.accuracy ?? null,
+      batteryPct:   l.batteryPct,
+      gpsQuality:   l.gpsQuality,
+      gsmSignalDbm: l.gsmSignalDbm,
       timestamp:    l.timestamp.toISOString(),
     }));
     const { error } = await this.supabase.rpc('flush_gps_logs', { p_logs: payload });
@@ -24,7 +27,7 @@ export class SupabaseGpsLogRepository implements IGpsLogRepository {
   async getHistory(vehicleId: string, from: Date, to: Date): Promise<GpsLog[]> {
     const { data, error } = await this.supabase
       .from('gps_logs')
-      .select('id, vehicle_id, collection_id, accuracy, timestamp, created_at, ST_AsGeoJSON(location)::json as location_json')
+      .select('id, vehicle_id, collection_id, accuracy, battery_pct, gps_quality, gsm_signal_dbm, timestamp, created_at, ST_AsGeoJSON(location)::json as location_json')
       .eq('vehicle_id', vehicleId)
       .gte('timestamp', from.toISOString())
       .lte('timestamp', to.toISOString())
@@ -40,6 +43,9 @@ export class SupabaseGpsLogRepository implements IGpsLogRepository {
       collectionId: row.collection_id as string | undefined,
       location:     row.location_json as GeoJsonPoint,
       accuracy:     row.accuracy as number | undefined,
+      batteryPct:   row.battery_pct as number,
+      gpsQuality:   row.gps_quality as GpsQuality,
+      gsmSignalDbm: row.gsm_signal_dbm as number,
       timestamp:    new Date(row.timestamp as string),
     };
   }

@@ -12,3 +12,14 @@ services:
     ports:
       - "6379:6379"
     restart: unless-stopped
+
+  emqx:
+    image: emqx:5
+    ports:
+      - "1883:1883"
+      - "8883:8883"
+      - "8083:8083"
+      - "18083:18083"
+    volumes:
+      - ./emqx/data:/opt/emqx/data
+    restart: unless-stopped

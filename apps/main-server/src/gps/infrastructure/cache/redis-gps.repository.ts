@@ -14,6 +14,9 @@ export class RedisGpsRepository implements IGpsRealtimeRepository {
       lat: dto.lat,
       lng: dto.lng,
       accuracy: dto.accuracy,
+      batteryPct: dto.batteryPct,
+      gpsQuality: dto.gpsQuality,
+      gsmSignalDbm: dto.gsmSignalDbm,
       timestamp: dto.timestamp,
       collectionId: dto.collectionId,
     });

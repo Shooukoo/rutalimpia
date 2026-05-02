@@ -39,6 +39,9 @@ export class GpsFlushService {
       collectionId: p.collectionId,
       location: { type: 'Point', coordinates: [p.lng, p.lat] },
       accuracy: p.accuracy,
+      batteryPct: p.batteryPct,
+      gpsQuality: p.gpsQuality,
+      gsmSignalDbm: p.gsmSignalDbm,
       timestamp: new Date(p.timestamp),
     }));
 

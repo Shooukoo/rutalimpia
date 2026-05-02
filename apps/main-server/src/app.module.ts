@@ -6,9 +6,10 @@ import { RedisModule } from './_infra/cache/redis.module';
 import { UsersModule } from './users/users.module';
 import { VehiclesModule } from './vehicles/vehicles.module';
 import { RoutesModule } from './routes/routes.module';
-import { SchedulesModule } from './schedules/schedules.module';
+import { ShiftsModule } from './shifts/shifts.module';
 import { CollectionsModule } from './collections/collections.module';
 import { GpsModule } from './gps/gps.module';
+import { TelemetryModule } from './telemetry/telemetry.module';
 
 @Module({
   imports: [
@@ -19,9 +20,10 @@ import { GpsModule } from './gps/gps.module';
     UsersModule,
     VehiclesModule,
     RoutesModule,
-    SchedulesModule,
+    ShiftsModule,
     CollectionsModule,
     GpsModule,
+    TelemetryModule,
   ],
 })
 export class AppModule {}

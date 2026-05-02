@@ -104,9 +104,10 @@ const redis_module_1 = __webpack_require__(/*! ./_infra/cache/redis.module */ ".
 const users_module_1 = __webpack_require__(/*! ./users/users.module */ "./apps/main-server/src/users/users.module.ts");
 const vehicles_module_1 = __webpack_require__(/*! ./vehicles/vehicles.module */ "./apps/main-server/src/vehicles/vehicles.module.ts");
 const routes_module_1 = __webpack_require__(/*! ./routes/routes.module */ "./apps/main-server/src/routes/routes.module.ts");
-const schedules_module_1 = __webpack_require__(/*! ./schedules/schedules.module */ "./apps/main-server/src/schedules/schedules.module.ts");
+const shifts_module_1 = __webpack_require__(/*! ./shifts/shifts.module */ "./apps/main-server/src/shifts/shifts.module.ts");
 const collections_module_1 = __webpack_require__(/*! ./collections/collections.module */ "./apps/main-server/src/collections/collections.module.ts");
 const gps_module_1 = __webpack_require__(/*! ./gps/gps.module */ "./apps/main-server/src/gps/gps.module.ts");
+const telemetry_module_1 = __webpack_require__(/*! ./telemetry/telemetry.module */ "./apps/main-server/src/telemetry/telemetry.module.ts");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -120,9 +121,10 @@ exports.AppModule = AppModule = __decorate([
             users_module_1.UsersModule,
             vehicles_module_1.VehiclesModule,
             routes_module_1.RoutesModule,
-            schedules_module_1.SchedulesModule,
+            shifts_module_1.ShiftsModule,
             collections_module_1.CollectionsModule,
             gps_module_1.GpsModule,
+            telemetry_module_1.TelemetryModule,
         ],
     })
 ], AppModule);
@@ -343,6 +345,48 @@ exports.FindCollectionUseCase = FindCollectionUseCase = __decorate([
 
 /***/ },
 
+/***/ "./apps/main-server/src/collections/application/use-cases/mark-incomplete-collection.use-case.ts"
+/*!*******************************************************************************************************!*\
+  !*** ./apps/main-server/src/collections/application/use-cases/mark-incomplete-collection.use-case.ts ***!
+  \*******************************************************************************************************/
+(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.MarkIncompleteCollectionUseCase = void 0;
+const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
+const collection_repository_1 = __webpack_require__(/*! ../../domain/repositories/collection.repository */ "./apps/main-server/src/collections/domain/repositories/collection.repository.ts");
+let MarkIncompleteCollectionUseCase = class MarkIncompleteCollectionUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    execute(id, reason) {
+        return this.repo.markIncomplete(id, reason);
+    }
+};
+exports.MarkIncompleteCollectionUseCase = MarkIncompleteCollectionUseCase;
+exports.MarkIncompleteCollectionUseCase = MarkIncompleteCollectionUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(collection_repository_1.COLLECTION_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], MarkIncompleteCollectionUseCase);
+
+
+/***/ },
+
 /***/ "./apps/main-server/src/collections/application/use-cases/start-collection.use-case.ts"
 /*!*********************************************************************************************!*\
   !*** ./apps/main-server/src/collections/application/use-cases/start-collection.use-case.ts ***!
@@ -404,7 +448,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-var _a, _b, _c, _d, _e, _f, _g;
+var _a, _b, _c, _d, _e, _f, _g, _h;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.CollectionsController = void 0;
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
@@ -417,6 +461,7 @@ const find_all_collections_use_case_1 = __webpack_require__(/*! ./application/us
 const find_active_collections_use_case_1 = __webpack_require__(/*! ./application/use-cases/find-active-collections.use-case */ "./apps/main-server/src/collections/application/use-cases/find-active-collections.use-case.ts");
 const start_collection_use_case_1 = __webpack_require__(/*! ./application/use-cases/start-collection.use-case */ "./apps/main-server/src/collections/application/use-cases/start-collection.use-case.ts");
 const end_collection_use_case_1 = __webpack_require__(/*! ./application/use-cases/end-collection.use-case */ "./apps/main-server/src/collections/application/use-cases/end-collection.use-case.ts");
+const mark_incomplete_collection_use_case_1 = __webpack_require__(/*! ./application/use-cases/mark-incomplete-collection.use-case */ "./apps/main-server/src/collections/application/use-cases/mark-incomplete-collection.use-case.ts");
 let CollectionsController = class CollectionsController {
     createCollection;
     findCollection;
@@ -424,13 +469,15 @@ let CollectionsController = class CollectionsController {
     findActiveCollections;
     startCollection;
     endCollection;
-    constructor(createCollection, findCollection, findAllCollections, findActiveCollections, startCollection, endCollection) {
+    markIncompleteCollection;
+    constructor(createCollection, findCollection, findAllCollections, findActiveCollections, startCollection, endCollection, markIncompleteCollection) {
         this.createCollection = createCollection;
         this.findCollection = findCollection;
         this.findAllCollections = findAllCollections;
         this.findActiveCollections = findActiveCollections;
         this.startCollection = startCollection;
         this.endCollection = endCollection;
+        this.markIncompleteCollection = markIncompleteCollection;
     }
     create(dto) {
         return this.createCollection.execute(dto);
@@ -450,13 +497,16 @@ let CollectionsController = class CollectionsController {
     end(payload) {
         return this.endCollection.execute(payload.id);
     }
+    markIncomplete(payload) {
+        return this.markIncompleteCollection.execute(payload.id, payload.reason);
+    }
 };
 exports.CollectionsController = CollectionsController;
 __decorate([
     (0, microservices_1.MessagePattern)(contracts_1.COLLECTIONS_PATTERNS.CREATE),
     __param(0, (0, microservices_1.Payload)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [typeof (_g = typeof domain_1.CreateCollectionDto !== "undefined" && domain_1.CreateCollectionDto) === "function" ? _g : Object]),
+    __metadata("design:paramtypes", [typeof (_h = typeof domain_1.CreateCollectionDto !== "undefined" && domain_1.CreateCollectionDto) === "function" ? _h : Object]),
     __metadata("design:returntype", void 0)
 ], CollectionsController.prototype, "create", null);
 __decorate([
@@ -493,9 +543,16 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], CollectionsController.prototype, "end", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.COLLECTIONS_PATTERNS.MARK_INCOMPLETE),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], CollectionsController.prototype, "markIncomplete", null);
 exports.CollectionsController = CollectionsController = __decorate([
     (0, common_1.Controller)(),
-    __metadata("design:paramtypes", [typeof (_a = typeof create_collection_use_case_1.CreateCollectionUseCase !== "undefined" && create_collection_use_case_1.CreateCollectionUseCase) === "function" ? _a : Object, typeof (_b = typeof find_collection_use_case_1.FindCollectionUseCase !== "undefined" && find_collection_use_case_1.FindCollectionUseCase) === "function" ? _b : Object, typeof (_c = typeof find_all_collections_use_case_1.FindAllCollectionsUseCase !== "undefined" && find_all_collections_use_case_1.FindAllCollectionsUseCase) === "function" ? _c : Object, typeof (_d = typeof find_active_collections_use_case_1.FindActiveCollectionsUseCase !== "undefined" && find_active_collections_use_case_1.FindActiveCollectionsUseCase) === "function" ? _d : Object, typeof (_e = typeof start_collection_use_case_1.StartCollectionUseCase !== "undefined" && start_collection_use_case_1.StartCollectionUseCase) === "function" ? _e : Object, typeof (_f = typeof end_collection_use_case_1.EndCollectionUseCase !== "undefined" && end_collection_use_case_1.EndCollectionUseCase) === "function" ? _f : Object])
+    __metadata("design:paramtypes", [typeof (_a = typeof create_collection_use_case_1.CreateCollectionUseCase !== "undefined" && create_collection_use_case_1.CreateCollectionUseCase) === "function" ? _a : Object, typeof (_b = typeof find_collection_use_case_1.FindCollectionUseCase !== "undefined" && find_collection_use_case_1.FindCollectionUseCase) === "function" ? _b : Object, typeof (_c = typeof find_all_collections_use_case_1.FindAllCollectionsUseCase !== "undefined" && find_all_collections_use_case_1.FindAllCollectionsUseCase) === "function" ? _c : Object, typeof (_d = typeof find_active_collections_use_case_1.FindActiveCollectionsUseCase !== "undefined" && find_active_collections_use_case_1.FindActiveCollectionsUseCase) === "function" ? _d : Object, typeof (_e = typeof start_collection_use_case_1.StartCollectionUseCase !== "undefined" && start_collection_use_case_1.StartCollectionUseCase) === "function" ? _e : Object, typeof (_f = typeof end_collection_use_case_1.EndCollectionUseCase !== "undefined" && end_collection_use_case_1.EndCollectionUseCase) === "function" ? _f : Object, typeof (_g = typeof mark_incomplete_collection_use_case_1.MarkIncompleteCollectionUseCase !== "undefined" && mark_incomplete_collection_use_case_1.MarkIncompleteCollectionUseCase) === "function" ? _g : Object])
 ], CollectionsController);
 
 
@@ -525,6 +582,7 @@ const find_all_collections_use_case_1 = __webpack_require__(/*! ./application/us
 const find_active_collections_use_case_1 = __webpack_require__(/*! ./application/use-cases/find-active-collections.use-case */ "./apps/main-server/src/collections/application/use-cases/find-active-collections.use-case.ts");
 const start_collection_use_case_1 = __webpack_require__(/*! ./application/use-cases/start-collection.use-case */ "./apps/main-server/src/collections/application/use-cases/start-collection.use-case.ts");
 const end_collection_use_case_1 = __webpack_require__(/*! ./application/use-cases/end-collection.use-case */ "./apps/main-server/src/collections/application/use-cases/end-collection.use-case.ts");
+const mark_incomplete_collection_use_case_1 = __webpack_require__(/*! ./application/use-cases/mark-incomplete-collection.use-case */ "./apps/main-server/src/collections/application/use-cases/mark-incomplete-collection.use-case.ts");
 const collections_controller_1 = __webpack_require__(/*! ./collections.controller */ "./apps/main-server/src/collections/collections.controller.ts");
 let CollectionsModule = class CollectionsModule {
 };
@@ -540,6 +598,7 @@ exports.CollectionsModule = CollectionsModule = __decorate([
             find_active_collections_use_case_1.FindActiveCollectionsUseCase,
             start_collection_use_case_1.StartCollectionUseCase,
             end_collection_use_case_1.EndCollectionUseCase,
+            mark_incomplete_collection_use_case_1.MarkIncompleteCollectionUseCase,
         ],
         exports: [collection_repository_1.COLLECTION_REPOSITORY],
     })
@@ -562,10 +621,14 @@ class Collection {
     vehicleId;
     routeId;
     driverId;
+    shiftId;
     status;
+    priority;
     scheduledDate;
     startedAt;
     endedAt;
+    incompleteReason;
+    notes;
     createdAt;
     constructor(data) {
         Object.assign(this, data);
@@ -623,7 +686,15 @@ let SupabaseCollectionRepository = class SupabaseCollectionRepository {
     async create(dto) {
         const { data, error } = await this.supabase
             .from('collections')
-            .insert({ vehicle_id: dto.vehicleId, route_id: dto.routeId, driver_id: dto.driverId, scheduled_date: dto.scheduledDate })
+            .insert({
+            vehicle_id: dto.vehicleId,
+            route_id: dto.routeId,
+            driver_id: dto.driverId,
+            shift_id: dto.shiftId,
+            scheduled_date: dto.scheduledDate,
+            priority: dto.priority ?? 'normal',
+            notes: dto.notes,
+        })
             .select()
             .single();
         this.handleError(error);
@@ -638,10 +709,14 @@ let SupabaseCollectionRepository = class SupabaseCollectionRepository {
         let query = this.supabase.from('collections').select().order('created_at', { ascending: false });
         if (filters?.status)
             query = query.eq('status', filters.status);
+        if (filters?.priority)
+            query = query.eq('priority', filters.priority);
         if (filters?.driverId)
             query = query.eq('driver_id', filters.driverId);
         if (filters?.vehicleId)
             query = query.eq('vehicle_id', filters.vehicleId);
+        if (filters?.shiftId)
+            query = query.eq('shift_id', filters.shiftId);
         if (filters?.date)
             query = query.eq('scheduled_date', filters.date);
         const { data, error } = await query;
@@ -671,16 +746,34 @@ let SupabaseCollectionRepository = class SupabaseCollectionRepository {
         this.handleError(error);
         return new collection_entity_1.Collection(this.toEntity(data));
     }
+    async markIncomplete(id, reason) {
+        const { data, error } = await this.supabase
+            .from('collections')
+            .update({
+            status: 'incomplete',
+            ended_at: new Date().toISOString(),
+            incomplete_reason: reason,
+        })
+            .eq('id', id)
+            .select()
+            .single();
+        this.handleError(error);
+        return new collection_entity_1.Collection(this.toEntity(data));
+    }
     toEntity(row) {
         return {
             id: row.id,
             vehicleId: row.vehicle_id,
             routeId: row.route_id,
             driverId: row.driver_id,
+            shiftId: row.shift_id,
             status: row.status,
+            priority: row.priority,
             scheduledDate: row.scheduled_date,
             startedAt: row.started_at ? new Date(row.started_at) : undefined,
             endedAt: row.ended_at ? new Date(row.ended_at) : undefined,
+            incompleteReason: row.incomplete_reason,
+            notes: row.notes,
             createdAt: new Date(row.created_at),
         };
     }
@@ -754,6 +847,9 @@ let GpsFlushService = GpsFlushService_1 = class GpsFlushService {
             collectionId: p.collectionId,
             location: { type: 'Point', coordinates: [p.lng, p.lat] },
             accuracy: p.accuracy,
+            batteryPct: p.batteryPct,
+            gpsQuality: p.gpsQuality,
+            gsmSignalDbm: p.gsmSignalDbm,
             timestamp: new Date(p.timestamp),
         }));
         try {
@@ -929,6 +1025,9 @@ class GpsLog {
     collectionId;
     location;
     accuracy;
+    batteryPct;
+    gpsQuality;
+    gsmSignalDbm;
     timestamp;
     constructor(data) {
         Object.assign(this, data);
@@ -986,7 +1085,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-var _a, _b, _c, _d;
+var _a, _b, _c, _d, _e;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.GpsController = void 0;
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
@@ -1008,6 +1107,9 @@ let GpsController = class GpsController {
     ping(dto) {
         return this.recordPing.execute(dto);
     }
+    pingEvent(dto) {
+        return this.recordPing.execute(dto);
+    }
     live() {
         return this.getLive.execute();
     }
@@ -1023,6 +1125,13 @@ __decorate([
     __metadata("design:paramtypes", [typeof (_d = typeof domain_1.GpsPingDto !== "undefined" && domain_1.GpsPingDto) === "function" ? _d : Object]),
     __metadata("design:returntype", void 0)
 ], GpsController.prototype, "ping", null);
+__decorate([
+    (0, microservices_1.EventPattern)(contracts_1.GPS_PATTERNS.PING),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [typeof (_e = typeof domain_1.GpsPingDto !== "undefined" && domain_1.GpsPingDto) === "function" ? _e : Object]),
+    __metadata("design:returntype", void 0)
+], GpsController.prototype, "pingEvent", null);
 __decorate([
     (0, microservices_1.MessagePattern)(contracts_1.GPS_PATTERNS.GET_LIVE),
     __metadata("design:type", Function),
@@ -1129,6 +1238,9 @@ let RedisGpsRepository = RedisGpsRepository_1 = class RedisGpsRepository {
             lat: dto.lat,
             lng: dto.lng,
             accuracy: dto.accuracy,
+            batteryPct: dto.batteryPct,
+            gpsQuality: dto.gpsQuality,
+            gsmSignalDbm: dto.gsmSignalDbm,
             timestamp: dto.timestamp,
             collectionId: dto.collectionId,
         });
@@ -1227,6 +1339,9 @@ let SupabaseGpsLogRepository = class SupabaseGpsLogRepository {
             collectionId: l.collectionId ?? null,
             location: JSON.stringify(l.location),
             accuracy: l.accuracy ?? null,
+            batteryPct: l.batteryPct,
+            gpsQuality: l.gpsQuality,
+            gsmSignalDbm: l.gsmSignalDbm,
             timestamp: l.timestamp.toISOString(),
         }));
         const { error } = await this.supabase.rpc('flush_gps_logs', { p_logs: payload });
@@ -1235,7 +1350,7 @@ let SupabaseGpsLogRepository = class SupabaseGpsLogRepository {
     async getHistory(vehicleId, from, to) {
         const { data, error } = await this.supabase
             .from('gps_logs')
-            .select('id, vehicle_id, collection_id, accuracy, timestamp, created_at, ST_AsGeoJSON(location)::json as location_json')
+            .select('id, vehicle_id, collection_id, accuracy, battery_pct, gps_quality, gsm_signal_dbm, timestamp, created_at, ST_AsGeoJSON(location)::json as location_json')
             .eq('vehicle_id', vehicleId)
             .gte('timestamp', from.toISOString())
             .lte('timestamp', to.toISOString())
@@ -1250,6 +1365,9 @@ let SupabaseGpsLogRepository = class SupabaseGpsLogRepository {
             collectionId: row.collection_id,
             location: row.location_json,
             accuracy: row.accuracy,
+            batteryPct: row.battery_pct,
+            gpsQuality: row.gps_quality,
+            gsmSignalDbm: row.gsm_signal_dbm,
             timestamp: new Date(row.timestamp),
         };
     }
@@ -1452,8 +1570,13 @@ class Route {
     id;
     name;
     description;
+    routeType;
     geometry;
     distanceKm;
+    hasSteepTerrain;
+    hasNarrowAlleys;
+    collectionNotes;
+    isActive;
     createdAt;
     constructor(data) {
         Object.assign(this, data);
@@ -1512,7 +1635,11 @@ let SupabaseRouteRepository = class SupabaseRouteRepository {
         const { data, error } = await this.supabase.rpc('insert_route', {
             p_name: dto.name,
             p_description: dto.description ?? null,
+            p_route_type: dto.routeType,
             p_geometry_json: JSON.stringify(dto.geometry),
+            p_has_steep_terrain: dto.hasSteepTerrain ?? false,
+            p_has_narrow_alleys: dto.hasNarrowAlleys ?? false,
+            p_collection_notes: dto.collectionNotes ?? null,
         });
         this.handleError(error);
         return this.fetchById(data.id);
@@ -1520,7 +1647,7 @@ let SupabaseRouteRepository = class SupabaseRouteRepository {
     async findById(id) {
         const { data, error } = await this.supabase
             .from('routes')
-            .select('id, name, description, distance_km, created_at, ST_AsGeoJSON(geometry)::json as geometry_json')
+            .select('id, name, description, route_type, distance_km, has_steep_terrain, has_narrow_alleys, collection_notes, is_active, created_at, ST_AsGeoJSON(geometry)::json as geometry_json')
             .eq('id', id)
             .maybeSingle();
         this.handleError(error);
@@ -1529,7 +1656,7 @@ let SupabaseRouteRepository = class SupabaseRouteRepository {
     async findAll() {
         const { data, error } = await this.supabase
             .from('routes')
-            .select('id, name, description, distance_km, created_at, ST_AsGeoJSON(geometry)::json as geometry_json')
+            .select('id, name, description, route_type, distance_km, has_steep_terrain, has_narrow_alleys, collection_notes, is_active, created_at, ST_AsGeoJSON(geometry)::json as geometry_json')
             .order('created_at', { ascending: false });
         this.handleError(error);
         return (data ?? []).map((r) => new route_entity_1.Route(this.toEntity(r)));
@@ -1540,6 +1667,16 @@ let SupabaseRouteRepository = class SupabaseRouteRepository {
             patch.name = partial.name;
         if (partial.description !== undefined)
             patch.description = partial.description;
+        if (partial.routeType)
+            patch.route_type = partial.routeType;
+        if (partial.hasSteepTerrain !== undefined)
+            patch.has_steep_terrain = partial.hasSteepTerrain;
+        if (partial.hasNarrowAlleys !== undefined)
+            patch.has_narrow_alleys = partial.hasNarrowAlleys;
+        if (partial.collectionNotes !== undefined)
+            patch.collection_notes = partial.collectionNotes;
+        if (partial.isActive !== undefined)
+            patch.is_active = partial.isActive;
         const { error } = await this.supabase.from('routes').update(patch).eq('id', id);
         this.handleError(error);
         return this.fetchById(id);
@@ -1555,8 +1692,13 @@ let SupabaseRouteRepository = class SupabaseRouteRepository {
             id: row.id,
             name: row.name,
             description: row.description,
+            routeType: row.route_type,
             geometry: row.geometry_json,
             distanceKm: row.distance_km,
+            hasSteepTerrain: row.has_steep_terrain,
+            hasNarrowAlleys: row.has_narrow_alleys,
+            collectionNotes: row.collection_notes,
+            isActive: row.is_active,
             createdAt: new Date(row.created_at),
         };
     }
@@ -1708,10 +1850,10 @@ exports.RoutesModule = RoutesModule = __decorate([
 
 /***/ },
 
-/***/ "./apps/main-server/src/schedules/application/use-cases/create-schedule.use-case.ts"
-/*!******************************************************************************************!*\
-  !*** ./apps/main-server/src/schedules/application/use-cases/create-schedule.use-case.ts ***!
-  \******************************************************************************************/
+/***/ "./apps/main-server/src/shifts/application/use-cases/create-shift.use-case.ts"
+/*!************************************************************************************!*\
+  !*** ./apps/main-server/src/shifts/application/use-cases/create-shift.use-case.ts ***!
+  \************************************************************************************/
 (__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -1728,10 +1870,10 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.CreateScheduleUseCase = void 0;
+exports.CreateShiftUseCase = void 0;
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
-const schedule_repository_1 = __webpack_require__(/*! ../../domain/repositories/schedule.repository */ "./apps/main-server/src/schedules/domain/repositories/schedule.repository.ts");
-let CreateScheduleUseCase = class CreateScheduleUseCase {
+const shift_repository_1 = __webpack_require__(/*! ../../domain/repositories/shift.repository */ "./apps/main-server/src/shifts/domain/repositories/shift.repository.ts");
+let CreateShiftUseCase = class CreateShiftUseCase {
     repo;
     constructor(repo) {
         this.repo = repo;
@@ -1740,20 +1882,20 @@ let CreateScheduleUseCase = class CreateScheduleUseCase {
         return this.repo.create(dto);
     }
 };
-exports.CreateScheduleUseCase = CreateScheduleUseCase;
-exports.CreateScheduleUseCase = CreateScheduleUseCase = __decorate([
+exports.CreateShiftUseCase = CreateShiftUseCase;
+exports.CreateShiftUseCase = CreateShiftUseCase = __decorate([
     (0, common_1.Injectable)(),
-    __param(0, (0, common_1.Inject)(schedule_repository_1.SCHEDULE_REPOSITORY)),
+    __param(0, (0, common_1.Inject)(shift_repository_1.SHIFT_REPOSITORY)),
     __metadata("design:paramtypes", [Object])
-], CreateScheduleUseCase);
+], CreateShiftUseCase);
 
 
 /***/ },
 
-/***/ "./apps/main-server/src/schedules/application/use-cases/find-all-schedules.use-case.ts"
-/*!*********************************************************************************************!*\
-  !*** ./apps/main-server/src/schedules/application/use-cases/find-all-schedules.use-case.ts ***!
-  \*********************************************************************************************/
+/***/ "./apps/main-server/src/shifts/application/use-cases/find-all-shifts.use-case.ts"
+/*!***************************************************************************************!*\
+  !*** ./apps/main-server/src/shifts/application/use-cases/find-all-shifts.use-case.ts ***!
+  \***************************************************************************************/
 (__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -1770,10 +1912,10 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.FindAllSchedulesUseCase = void 0;
+exports.FindAllShiftsUseCase = void 0;
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
-const schedule_repository_1 = __webpack_require__(/*! ../../domain/repositories/schedule.repository */ "./apps/main-server/src/schedules/domain/repositories/schedule.repository.ts");
-let FindAllSchedulesUseCase = class FindAllSchedulesUseCase {
+const shift_repository_1 = __webpack_require__(/*! ../../domain/repositories/shift.repository */ "./apps/main-server/src/shifts/domain/repositories/shift.repository.ts");
+let FindAllShiftsUseCase = class FindAllShiftsUseCase {
     repo;
     constructor(repo) {
         this.repo = repo;
@@ -1782,20 +1924,20 @@ let FindAllSchedulesUseCase = class FindAllSchedulesUseCase {
         return this.repo.findAll();
     }
 };
-exports.FindAllSchedulesUseCase = FindAllSchedulesUseCase;
-exports.FindAllSchedulesUseCase = FindAllSchedulesUseCase = __decorate([
+exports.FindAllShiftsUseCase = FindAllShiftsUseCase;
+exports.FindAllShiftsUseCase = FindAllShiftsUseCase = __decorate([
     (0, common_1.Injectable)(),
-    __param(0, (0, common_1.Inject)(schedule_repository_1.SCHEDULE_REPOSITORY)),
+    __param(0, (0, common_1.Inject)(shift_repository_1.SHIFT_REPOSITORY)),
     __metadata("design:paramtypes", [Object])
-], FindAllSchedulesUseCase);
+], FindAllShiftsUseCase);
 
 
 /***/ },
 
-/***/ "./apps/main-server/src/schedules/application/use-cases/find-schedule.use-case.ts"
-/*!****************************************************************************************!*\
-  !*** ./apps/main-server/src/schedules/application/use-cases/find-schedule.use-case.ts ***!
-  \****************************************************************************************/
+/***/ "./apps/main-server/src/shifts/application/use-cases/find-shift.use-case.ts"
+/*!**********************************************************************************!*\
+  !*** ./apps/main-server/src/shifts/application/use-cases/find-shift.use-case.ts ***!
+  \**********************************************************************************/
 (__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -1812,35 +1954,32 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.FindScheduleUseCase = void 0;
+exports.FindShiftUseCase = void 0;
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
-const schedule_repository_1 = __webpack_require__(/*! ../../domain/repositories/schedule.repository */ "./apps/main-server/src/schedules/domain/repositories/schedule.repository.ts");
-let FindScheduleUseCase = class FindScheduleUseCase {
+const shift_repository_1 = __webpack_require__(/*! ../../domain/repositories/shift.repository */ "./apps/main-server/src/shifts/domain/repositories/shift.repository.ts");
+let FindShiftUseCase = class FindShiftUseCase {
     repo;
     constructor(repo) {
         this.repo = repo;
     }
-    async execute(id) {
-        const schedule = await this.repo.findById(id);
-        if (!schedule)
-            throw new common_1.NotFoundException(`Schedule ${id} not found`);
-        return schedule;
+    execute(id) {
+        return this.repo.findById(id);
     }
 };
-exports.FindScheduleUseCase = FindScheduleUseCase;
-exports.FindScheduleUseCase = FindScheduleUseCase = __decorate([
+exports.FindShiftUseCase = FindShiftUseCase;
+exports.FindShiftUseCase = FindShiftUseCase = __decorate([
     (0, common_1.Injectable)(),
-    __param(0, (0, common_1.Inject)(schedule_repository_1.SCHEDULE_REPOSITORY)),
+    __param(0, (0, common_1.Inject)(shift_repository_1.SHIFT_REPOSITORY)),
     __metadata("design:paramtypes", [Object])
-], FindScheduleUseCase);
+], FindShiftUseCase);
 
 
 /***/ },
 
-/***/ "./apps/main-server/src/schedules/application/use-cases/find-today-schedules.use-case.ts"
-/*!***********************************************************************************************!*\
-  !*** ./apps/main-server/src/schedules/application/use-cases/find-today-schedules.use-case.ts ***!
-  \***********************************************************************************************/
+/***/ "./apps/main-server/src/shifts/application/use-cases/update-shift.use-case.ts"
+/*!************************************************************************************!*\
+  !*** ./apps/main-server/src/shifts/application/use-cases/update-shift.use-case.ts ***!
+  \************************************************************************************/
 (__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -1857,53 +1996,10 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.FindTodaySchedulesUseCase = void 0;
+exports.UpdateShiftUseCase = void 0;
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
-const schedule_repository_1 = __webpack_require__(/*! ../../domain/repositories/schedule.repository */ "./apps/main-server/src/schedules/domain/repositories/schedule.repository.ts");
-let FindTodaySchedulesUseCase = class FindTodaySchedulesUseCase {
-    repo;
-    constructor(repo) {
-        this.repo = repo;
-    }
-    execute() {
-        const today = new Date().getDay();
-        return this.repo.findToday(today);
-    }
-};
-exports.FindTodaySchedulesUseCase = FindTodaySchedulesUseCase;
-exports.FindTodaySchedulesUseCase = FindTodaySchedulesUseCase = __decorate([
-    (0, common_1.Injectable)(),
-    __param(0, (0, common_1.Inject)(schedule_repository_1.SCHEDULE_REPOSITORY)),
-    __metadata("design:paramtypes", [Object])
-], FindTodaySchedulesUseCase);
-
-
-/***/ },
-
-/***/ "./apps/main-server/src/schedules/application/use-cases/update-schedule.use-case.ts"
-/*!******************************************************************************************!*\
-  !*** ./apps/main-server/src/schedules/application/use-cases/update-schedule.use-case.ts ***!
-  \******************************************************************************************/
-(__unused_webpack_module, exports, __webpack_require__) {
-
-
-var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
-    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
-    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
-    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
-    return c > 3 && r && Object.defineProperty(target, key, r), r;
-};
-var __metadata = (this && this.__metadata) || function (k, v) {
-    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
-};
-var __param = (this && this.__param) || function (paramIndex, decorator) {
-    return function (target, key) { decorator(target, key, paramIndex); }
-};
-Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.UpdateScheduleUseCase = void 0;
-const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
-const schedule_repository_1 = __webpack_require__(/*! ../../domain/repositories/schedule.repository */ "./apps/main-server/src/schedules/domain/repositories/schedule.repository.ts");
-let UpdateScheduleUseCase = class UpdateScheduleUseCase {
+const shift_repository_1 = __webpack_require__(/*! ../../domain/repositories/shift.repository */ "./apps/main-server/src/shifts/domain/repositories/shift.repository.ts");
+let UpdateShiftUseCase = class UpdateShiftUseCase {
     repo;
     constructor(repo) {
         this.repo = repo;
@@ -1912,29 +2008,28 @@ let UpdateScheduleUseCase = class UpdateScheduleUseCase {
         return this.repo.update(id, partial);
     }
 };
-exports.UpdateScheduleUseCase = UpdateScheduleUseCase;
-exports.UpdateScheduleUseCase = UpdateScheduleUseCase = __decorate([
+exports.UpdateShiftUseCase = UpdateShiftUseCase;
+exports.UpdateShiftUseCase = UpdateShiftUseCase = __decorate([
     (0, common_1.Injectable)(),
-    __param(0, (0, common_1.Inject)(schedule_repository_1.SCHEDULE_REPOSITORY)),
+    __param(0, (0, common_1.Inject)(shift_repository_1.SHIFT_REPOSITORY)),
     __metadata("design:paramtypes", [Object])
-], UpdateScheduleUseCase);
+], UpdateShiftUseCase);
 
 
 /***/ },
 
-/***/ "./apps/main-server/src/schedules/domain/entities/schedule.entity.ts"
-/*!***************************************************************************!*\
-  !*** ./apps/main-server/src/schedules/domain/entities/schedule.entity.ts ***!
-  \***************************************************************************/
+/***/ "./apps/main-server/src/shifts/domain/entities/shift.entity.ts"
+/*!*********************************************************************!*\
+  !*** ./apps/main-server/src/shifts/domain/entities/shift.entity.ts ***!
+  \*********************************************************************/
 (__unused_webpack_module, exports) {
 
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.Schedule = void 0;
-class Schedule {
+exports.Shift = void 0;
+class Shift {
     id;
-    routeId;
-    daysOfWeek;
+    name;
     startTime;
     endTime;
     createdAt;
@@ -1942,29 +2037,29 @@ class Schedule {
         Object.assign(this, data);
     }
 }
-exports.Schedule = Schedule;
+exports.Shift = Shift;
 
 
 /***/ },
 
-/***/ "./apps/main-server/src/schedules/domain/repositories/schedule.repository.ts"
-/*!***********************************************************************************!*\
-  !*** ./apps/main-server/src/schedules/domain/repositories/schedule.repository.ts ***!
-  \***********************************************************************************/
+/***/ "./apps/main-server/src/shifts/domain/repositories/shift.repository.ts"
+/*!*****************************************************************************!*\
+  !*** ./apps/main-server/src/shifts/domain/repositories/shift.repository.ts ***!
+  \*****************************************************************************/
 (__unused_webpack_module, exports) {
 
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.SCHEDULE_REPOSITORY = void 0;
-exports.SCHEDULE_REPOSITORY = 'SCHEDULE_REPOSITORY';
+exports.SHIFT_REPOSITORY = void 0;
+exports.SHIFT_REPOSITORY = 'SHIFT_REPOSITORY';
 
 
 /***/ },
 
-/***/ "./apps/main-server/src/schedules/infrastructure/persistence/supabase-schedule.repository.ts"
-/*!***************************************************************************************************!*\
-  !*** ./apps/main-server/src/schedules/infrastructure/persistence/supabase-schedule.repository.ts ***!
-  \***************************************************************************************************/
+/***/ "./apps/main-server/src/shifts/infrastructure/persistence/supabase-shift.repository.ts"
+/*!*********************************************************************************************!*\
+  !*** ./apps/main-server/src/shifts/infrastructure/persistence/supabase-shift.repository.ts ***!
+  \*********************************************************************************************/
 (__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -1982,63 +2077,52 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 var _a;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.SupabaseScheduleRepository = void 0;
+exports.SupabaseShiftRepository = void 0;
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
 const supabase_js_1 = __webpack_require__(/*! @supabase/supabase-js */ "@supabase/supabase-js");
-const schedule_entity_1 = __webpack_require__(/*! ../../domain/entities/schedule.entity */ "./apps/main-server/src/schedules/domain/entities/schedule.entity.ts");
-let SupabaseScheduleRepository = class SupabaseScheduleRepository {
+const shift_entity_1 = __webpack_require__(/*! ../../domain/entities/shift.entity */ "./apps/main-server/src/shifts/domain/entities/shift.entity.ts");
+let SupabaseShiftRepository = class SupabaseShiftRepository {
     supabase;
     constructor(supabase) {
         this.supabase = supabase;
     }
     async create(dto) {
         const { data, error } = await this.supabase
-            .from('schedules')
-            .insert({ route_id: dto.routeId, days_of_week: dto.daysOfWeek, start_time: dto.startTime, end_time: dto.endTime })
+            .from('shifts')
+            .insert({ name: dto.name, start_time: dto.startTime, end_time: dto.endTime })
             .select()
             .single();
         this.handleError(error);
-        return new schedule_entity_1.Schedule(this.toEntity(data));
+        return new shift_entity_1.Shift(this.toEntity(data));
     }
     async findById(id) {
-        const { data, error } = await this.supabase.from('schedules').select().eq('id', id).maybeSingle();
+        const { data, error } = await this.supabase.from('shifts').select().eq('id', id).maybeSingle();
         this.handleError(error);
-        return data ? new schedule_entity_1.Schedule(this.toEntity(data)) : null;
+        return data ? new shift_entity_1.Shift(this.toEntity(data)) : null;
     }
     async findAll() {
-        const { data, error } = await this.supabase.from('schedules').select().order('created_at', { ascending: false });
+        const { data, error } = await this.supabase.from('shifts').select().order('created_at', { ascending: true });
         this.handleError(error);
-        return (data ?? []).map((r) => new schedule_entity_1.Schedule(this.toEntity(r)));
-    }
-    async findToday(dayOfWeek) {
-        const { data, error } = await this.supabase
-            .from('schedules')
-            .select()
-            .filter('days_of_week', 'cs', `{${dayOfWeek}}`);
-        this.handleError(error);
-        return (data ?? []).map((r) => new schedule_entity_1.Schedule(this.toEntity(r)));
+        return (data ?? []).map((r) => new shift_entity_1.Shift(this.toEntity(r)));
     }
     async update(id, partial) {
         const patch = {};
-        if (partial.routeId)
-            patch.route_id = partial.routeId;
-        if (partial.daysOfWeek)
-            patch.days_of_week = partial.daysOfWeek;
+        if (partial.name)
+            patch.name = partial.name;
         if (partial.startTime)
             patch.start_time = partial.startTime;
         if (partial.endTime)
             patch.end_time = partial.endTime;
-        const { data, error } = await this.supabase.from('schedules').update(patch).eq('id', id).select().single();
+        const { data, error } = await this.supabase.from('shifts').update(patch).eq('id', id).select().single();
         this.handleError(error);
-        return new schedule_entity_1.Schedule(this.toEntity(data));
+        return new shift_entity_1.Shift(this.toEntity(data));
     }
     toEntity(row) {
         const startTime = row.start_time.slice(0, 5);
         const endTime = row.end_time.slice(0, 5);
         return {
             id: row.id,
-            routeId: row.route_id,
-            daysOfWeek: row.days_of_week,
+            name: row.name,
             startTime,
             endTime,
             createdAt: new Date(row.created_at),
@@ -2049,19 +2133,419 @@ let SupabaseScheduleRepository = class SupabaseScheduleRepository {
             throw new common_1.InternalServerErrorException(error.message);
     }
 };
-exports.SupabaseScheduleRepository = SupabaseScheduleRepository;
-exports.SupabaseScheduleRepository = SupabaseScheduleRepository = __decorate([
+exports.SupabaseShiftRepository = SupabaseShiftRepository;
+exports.SupabaseShiftRepository = SupabaseShiftRepository = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, common_1.Inject)('SUPABASE_CLIENT')),
     __metadata("design:paramtypes", [typeof (_a = typeof supabase_js_1.SupabaseClient !== "undefined" && supabase_js_1.SupabaseClient) === "function" ? _a : Object])
-], SupabaseScheduleRepository);
+], SupabaseShiftRepository);
 
 
 /***/ },
 
-/***/ "./apps/main-server/src/schedules/schedules.controller.ts"
+/***/ "./apps/main-server/src/shifts/shifts.controller.ts"
+/*!**********************************************************!*\
+  !*** ./apps/main-server/src/shifts/shifts.controller.ts ***!
+  \**********************************************************/
+(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+var _a, _b, _c, _d, _e;
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.ShiftsController = void 0;
+const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
+const microservices_1 = __webpack_require__(/*! @nestjs/microservices */ "@nestjs/microservices");
+const contracts_1 = __webpack_require__(/*! @app/contracts */ "./libs/contracts/src/index.ts");
+const domain_1 = __webpack_require__(/*! @app/domain */ "./libs/domain/src/index.ts");
+const create_shift_use_case_1 = __webpack_require__(/*! ./application/use-cases/create-shift.use-case */ "./apps/main-server/src/shifts/application/use-cases/create-shift.use-case.ts");
+const find_shift_use_case_1 = __webpack_require__(/*! ./application/use-cases/find-shift.use-case */ "./apps/main-server/src/shifts/application/use-cases/find-shift.use-case.ts");
+const find_all_shifts_use_case_1 = __webpack_require__(/*! ./application/use-cases/find-all-shifts.use-case */ "./apps/main-server/src/shifts/application/use-cases/find-all-shifts.use-case.ts");
+const update_shift_use_case_1 = __webpack_require__(/*! ./application/use-cases/update-shift.use-case */ "./apps/main-server/src/shifts/application/use-cases/update-shift.use-case.ts");
+let ShiftsController = class ShiftsController {
+    createShift;
+    findShift;
+    findAllShifts;
+    updateShift;
+    constructor(createShift, findShift, findAllShifts, updateShift) {
+        this.createShift = createShift;
+        this.findShift = findShift;
+        this.findAllShifts = findAllShifts;
+        this.updateShift = updateShift;
+    }
+    create(dto) {
+        return this.createShift.execute(dto);
+    }
+    findOne(payload) {
+        return this.findShift.execute(payload.id);
+    }
+    findAll() {
+        return this.findAllShifts.execute();
+    }
+    update(payload) {
+        return this.updateShift.execute(payload.id, payload.data);
+    }
+};
+exports.ShiftsController = ShiftsController;
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.SHIFTS_PATTERNS.CREATE),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [typeof (_e = typeof domain_1.CreateShiftDto !== "undefined" && domain_1.CreateShiftDto) === "function" ? _e : Object]),
+    __metadata("design:returntype", void 0)
+], ShiftsController.prototype, "create", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.SHIFTS_PATTERNS.FIND_ONE),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], ShiftsController.prototype, "findOne", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.SHIFTS_PATTERNS.FIND_ALL),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], ShiftsController.prototype, "findAll", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.SHIFTS_PATTERNS.UPDATE),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], ShiftsController.prototype, "update", null);
+exports.ShiftsController = ShiftsController = __decorate([
+    (0, common_1.Controller)(),
+    __metadata("design:paramtypes", [typeof (_a = typeof create_shift_use_case_1.CreateShiftUseCase !== "undefined" && create_shift_use_case_1.CreateShiftUseCase) === "function" ? _a : Object, typeof (_b = typeof find_shift_use_case_1.FindShiftUseCase !== "undefined" && find_shift_use_case_1.FindShiftUseCase) === "function" ? _b : Object, typeof (_c = typeof find_all_shifts_use_case_1.FindAllShiftsUseCase !== "undefined" && find_all_shifts_use_case_1.FindAllShiftsUseCase) === "function" ? _c : Object, typeof (_d = typeof update_shift_use_case_1.UpdateShiftUseCase !== "undefined" && update_shift_use_case_1.UpdateShiftUseCase) === "function" ? _d : Object])
+], ShiftsController);
+
+
+/***/ },
+
+/***/ "./apps/main-server/src/shifts/shifts.module.ts"
+/*!******************************************************!*\
+  !*** ./apps/main-server/src/shifts/shifts.module.ts ***!
+  \******************************************************/
+(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.ShiftsModule = void 0;
+const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
+const shift_repository_1 = __webpack_require__(/*! ./domain/repositories/shift.repository */ "./apps/main-server/src/shifts/domain/repositories/shift.repository.ts");
+const supabase_shift_repository_1 = __webpack_require__(/*! ./infrastructure/persistence/supabase-shift.repository */ "./apps/main-server/src/shifts/infrastructure/persistence/supabase-shift.repository.ts");
+const create_shift_use_case_1 = __webpack_require__(/*! ./application/use-cases/create-shift.use-case */ "./apps/main-server/src/shifts/application/use-cases/create-shift.use-case.ts");
+const find_shift_use_case_1 = __webpack_require__(/*! ./application/use-cases/find-shift.use-case */ "./apps/main-server/src/shifts/application/use-cases/find-shift.use-case.ts");
+const find_all_shifts_use_case_1 = __webpack_require__(/*! ./application/use-cases/find-all-shifts.use-case */ "./apps/main-server/src/shifts/application/use-cases/find-all-shifts.use-case.ts");
+const update_shift_use_case_1 = __webpack_require__(/*! ./application/use-cases/update-shift.use-case */ "./apps/main-server/src/shifts/application/use-cases/update-shift.use-case.ts");
+const shifts_controller_1 = __webpack_require__(/*! ./shifts.controller */ "./apps/main-server/src/shifts/shifts.controller.ts");
+let ShiftsModule = class ShiftsModule {
+};
+exports.ShiftsModule = ShiftsModule;
+exports.ShiftsModule = ShiftsModule = __decorate([
+    (0, common_1.Module)({
+        controllers: [shifts_controller_1.ShiftsController],
+        providers: [
+            { provide: shift_repository_1.SHIFT_REPOSITORY, useClass: supabase_shift_repository_1.SupabaseShiftRepository },
+            create_shift_use_case_1.CreateShiftUseCase,
+            find_shift_use_case_1.FindShiftUseCase,
+            find_all_shifts_use_case_1.FindAllShiftsUseCase,
+            update_shift_use_case_1.UpdateShiftUseCase,
+        ],
+        exports: [shift_repository_1.SHIFT_REPOSITORY],
+    })
+], ShiftsModule);
+
+
+/***/ },
+
+/***/ "./apps/main-server/src/telemetry/application/use-cases/get-latest-telemetry.use-case.ts"
+/*!***********************************************************************************************!*\
+  !*** ./apps/main-server/src/telemetry/application/use-cases/get-latest-telemetry.use-case.ts ***!
+  \***********************************************************************************************/
+(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.GetLatestTelemetryUseCase = void 0;
+const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
+const device_telemetry_repository_1 = __webpack_require__(/*! ../../domain/repositories/device-telemetry.repository */ "./apps/main-server/src/telemetry/domain/repositories/device-telemetry.repository.ts");
+let GetLatestTelemetryUseCase = class GetLatestTelemetryUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    execute(vehicleId) {
+        return this.repo.getLatest(vehicleId);
+    }
+};
+exports.GetLatestTelemetryUseCase = GetLatestTelemetryUseCase;
+exports.GetLatestTelemetryUseCase = GetLatestTelemetryUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(device_telemetry_repository_1.DEVICE_TELEMETRY_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], GetLatestTelemetryUseCase);
+
+
+/***/ },
+
+/***/ "./apps/main-server/src/telemetry/application/use-cases/get-telemetry-history.use-case.ts"
+/*!************************************************************************************************!*\
+  !*** ./apps/main-server/src/telemetry/application/use-cases/get-telemetry-history.use-case.ts ***!
+  \************************************************************************************************/
+(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.GetTelemetryHistoryUseCase = void 0;
+const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
+const device_telemetry_repository_1 = __webpack_require__(/*! ../../domain/repositories/device-telemetry.repository */ "./apps/main-server/src/telemetry/domain/repositories/device-telemetry.repository.ts");
+let GetTelemetryHistoryUseCase = class GetTelemetryHistoryUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    execute(vehicleId, from, to) {
+        return this.repo.getHistory(vehicleId, new Date(from), new Date(to));
+    }
+};
+exports.GetTelemetryHistoryUseCase = GetTelemetryHistoryUseCase;
+exports.GetTelemetryHistoryUseCase = GetTelemetryHistoryUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(device_telemetry_repository_1.DEVICE_TELEMETRY_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], GetTelemetryHistoryUseCase);
+
+
+/***/ },
+
+/***/ "./apps/main-server/src/telemetry/application/use-cases/record-telemetry.use-case.ts"
+/*!*******************************************************************************************!*\
+  !*** ./apps/main-server/src/telemetry/application/use-cases/record-telemetry.use-case.ts ***!
+  \*******************************************************************************************/
+(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.RecordTelemetryUseCase = void 0;
+const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
+const device_telemetry_repository_1 = __webpack_require__(/*! ../../domain/repositories/device-telemetry.repository */ "./apps/main-server/src/telemetry/domain/repositories/device-telemetry.repository.ts");
+const device_telemetry_entity_1 = __webpack_require__(/*! ../../domain/entities/device-telemetry.entity */ "./apps/main-server/src/telemetry/domain/entities/device-telemetry.entity.ts");
+let RecordTelemetryUseCase = class RecordTelemetryUseCase {
+    repo;
+    constructor(repo) {
+        this.repo = repo;
+    }
+    async execute(data) {
+        const telemetry = new device_telemetry_entity_1.DeviceTelemetry({
+            id: '',
+            vehicleId: data.vehicleId,
+            batteryPct: data.batteryPct,
+            gpsQuality: data.gpsQuality,
+            gsmSignalDbm: data.gsmSignalDbm,
+            gsmConnected: data.gsmConnected,
+            timestamp: new Date(data.timestamp),
+        });
+        await this.repo.record(telemetry);
+    }
+};
+exports.RecordTelemetryUseCase = RecordTelemetryUseCase;
+exports.RecordTelemetryUseCase = RecordTelemetryUseCase = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)(device_telemetry_repository_1.DEVICE_TELEMETRY_REPOSITORY)),
+    __metadata("design:paramtypes", [Object])
+], RecordTelemetryUseCase);
+
+
+/***/ },
+
+/***/ "./apps/main-server/src/telemetry/domain/entities/device-telemetry.entity.ts"
+/*!***********************************************************************************!*\
+  !*** ./apps/main-server/src/telemetry/domain/entities/device-telemetry.entity.ts ***!
+  \***********************************************************************************/
+(__unused_webpack_module, exports) {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.DeviceTelemetry = void 0;
+class DeviceTelemetry {
+    id;
+    vehicleId;
+    batteryPct;
+    gpsQuality;
+    gsmSignalDbm;
+    gsmConnected;
+    timestamp;
+    constructor(data) {
+        Object.assign(this, data);
+    }
+}
+exports.DeviceTelemetry = DeviceTelemetry;
+
+
+/***/ },
+
+/***/ "./apps/main-server/src/telemetry/domain/repositories/device-telemetry.repository.ts"
+/*!*******************************************************************************************!*\
+  !*** ./apps/main-server/src/telemetry/domain/repositories/device-telemetry.repository.ts ***!
+  \*******************************************************************************************/
+(__unused_webpack_module, exports) {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.DEVICE_TELEMETRY_REPOSITORY = void 0;
+exports.DEVICE_TELEMETRY_REPOSITORY = 'DEVICE_TELEMETRY_REPOSITORY';
+
+
+/***/ },
+
+/***/ "./apps/main-server/src/telemetry/infrastructure/persistence/supabase-device-telemetry.repository.ts"
+/*!***********************************************************************************************************!*\
+  !*** ./apps/main-server/src/telemetry/infrastructure/persistence/supabase-device-telemetry.repository.ts ***!
+  \***********************************************************************************************************/
+(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+var __param = (this && this.__param) || function (paramIndex, decorator) {
+    return function (target, key) { decorator(target, key, paramIndex); }
+};
+var _a;
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.SupabaseDeviceTelemetryRepository = void 0;
+const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
+const supabase_js_1 = __webpack_require__(/*! @supabase/supabase-js */ "@supabase/supabase-js");
+const device_telemetry_entity_1 = __webpack_require__(/*! ../../domain/entities/device-telemetry.entity */ "./apps/main-server/src/telemetry/domain/entities/device-telemetry.entity.ts");
+let SupabaseDeviceTelemetryRepository = class SupabaseDeviceTelemetryRepository {
+    supabase;
+    constructor(supabase) {
+        this.supabase = supabase;
+    }
+    async record(telemetry) {
+        const { error } = await this.supabase
+            .from('device_telemetry')
+            .insert({
+            vehicle_id: telemetry.vehicleId,
+            battery_pct: telemetry.batteryPct,
+            gps_quality: telemetry.gpsQuality,
+            gsm_signal_dbm: telemetry.gsmSignalDbm,
+            gsm_connected: telemetry.gsmConnected,
+            timestamp: telemetry.timestamp.toISOString(),
+        });
+        this.handleError(error);
+    }
+    async getLatest(vehicleId) {
+        const { data, error } = await this.supabase
+            .from('device_telemetry')
+            .select()
+            .eq('vehicle_id', vehicleId)
+            .order('timestamp', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+        this.handleError(error);
+        return data ? new device_telemetry_entity_1.DeviceTelemetry(this.toEntity(data)) : null;
+    }
+    async getHistory(vehicleId, from, to) {
+        const { data, error } = await this.supabase
+            .from('device_telemetry')
+            .select()
+            .eq('vehicle_id', vehicleId)
+            .gte('timestamp', from.toISOString())
+            .lte('timestamp', to.toISOString())
+            .order('timestamp', { ascending: true });
+        this.handleError(error);
+        return (data ?? []).map((r) => new device_telemetry_entity_1.DeviceTelemetry(this.toEntity(r)));
+    }
+    toEntity(row) {
+        return {
+            id: row.id,
+            vehicleId: row.vehicle_id,
+            batteryPct: row.battery_pct,
+            gpsQuality: row.gps_quality,
+            gsmSignalDbm: row.gsm_signal_dbm,
+            gsmConnected: row.gsm_connected,
+            timestamp: new Date(row.timestamp),
+        };
+    }
+    handleError(error) {
+        if (error)
+            throw new common_1.InternalServerErrorException(error.message);
+    }
+};
+exports.SupabaseDeviceTelemetryRepository = SupabaseDeviceTelemetryRepository;
+exports.SupabaseDeviceTelemetryRepository = SupabaseDeviceTelemetryRepository = __decorate([
+    (0, common_1.Injectable)(),
+    __param(0, (0, common_1.Inject)('SUPABASE_CLIENT')),
+    __metadata("design:paramtypes", [typeof (_a = typeof supabase_js_1.SupabaseClient !== "undefined" && supabase_js_1.SupabaseClient) === "function" ? _a : Object])
+], SupabaseDeviceTelemetryRepository);
+
+
+/***/ },
+
+/***/ "./apps/main-server/src/telemetry/telemetry.controller.ts"
 /*!****************************************************************!*\
-  !*** ./apps/main-server/src/schedules/schedules.controller.ts ***!
+  !*** ./apps/main-server/src/telemetry/telemetry.controller.ts ***!
   \****************************************************************/
 (__unused_webpack_module, exports, __webpack_require__) {
 
@@ -2078,92 +2562,67 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
-var _a, _b, _c, _d, _e, _f;
+var _a, _b, _c;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.SchedulesController = void 0;
+exports.TelemetryController = void 0;
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
 const microservices_1 = __webpack_require__(/*! @nestjs/microservices */ "@nestjs/microservices");
 const contracts_1 = __webpack_require__(/*! @app/contracts */ "./libs/contracts/src/index.ts");
-const domain_1 = __webpack_require__(/*! @app/domain */ "./libs/domain/src/index.ts");
-const create_schedule_use_case_1 = __webpack_require__(/*! ./application/use-cases/create-schedule.use-case */ "./apps/main-server/src/schedules/application/use-cases/create-schedule.use-case.ts");
-const find_schedule_use_case_1 = __webpack_require__(/*! ./application/use-cases/find-schedule.use-case */ "./apps/main-server/src/schedules/application/use-cases/find-schedule.use-case.ts");
-const find_all_schedules_use_case_1 = __webpack_require__(/*! ./application/use-cases/find-all-schedules.use-case */ "./apps/main-server/src/schedules/application/use-cases/find-all-schedules.use-case.ts");
-const find_today_schedules_use_case_1 = __webpack_require__(/*! ./application/use-cases/find-today-schedules.use-case */ "./apps/main-server/src/schedules/application/use-cases/find-today-schedules.use-case.ts");
-const update_schedule_use_case_1 = __webpack_require__(/*! ./application/use-cases/update-schedule.use-case */ "./apps/main-server/src/schedules/application/use-cases/update-schedule.use-case.ts");
-let SchedulesController = class SchedulesController {
-    createSchedule;
-    findSchedule;
-    findAllSchedules;
-    findTodaySchedules;
-    updateSchedule;
-    constructor(createSchedule, findSchedule, findAllSchedules, findTodaySchedules, updateSchedule) {
-        this.createSchedule = createSchedule;
-        this.findSchedule = findSchedule;
-        this.findAllSchedules = findAllSchedules;
-        this.findTodaySchedules = findTodaySchedules;
-        this.updateSchedule = updateSchedule;
+const record_telemetry_use_case_1 = __webpack_require__(/*! ./application/use-cases/record-telemetry.use-case */ "./apps/main-server/src/telemetry/application/use-cases/record-telemetry.use-case.ts");
+const get_latest_telemetry_use_case_1 = __webpack_require__(/*! ./application/use-cases/get-latest-telemetry.use-case */ "./apps/main-server/src/telemetry/application/use-cases/get-latest-telemetry.use-case.ts");
+const get_telemetry_history_use_case_1 = __webpack_require__(/*! ./application/use-cases/get-telemetry-history.use-case */ "./apps/main-server/src/telemetry/application/use-cases/get-telemetry-history.use-case.ts");
+let TelemetryController = class TelemetryController {
+    recordTelemetry;
+    getLatest;
+    getHistory;
+    constructor(recordTelemetry, getLatest, getHistory) {
+        this.recordTelemetry = recordTelemetry;
+        this.getLatest = getLatest;
+        this.getHistory = getHistory;
     }
-    create(dto) {
-        return this.createSchedule.execute(dto);
+    record(data) {
+        return this.recordTelemetry.execute(data);
     }
-    findOne(payload) {
-        return this.findSchedule.execute(payload.id);
+    latest(payload) {
+        return this.getLatest.execute(payload.vehicleId);
     }
-    findAll() {
-        return this.findAllSchedules.execute();
-    }
-    findToday() {
-        return this.findTodaySchedules.execute();
-    }
-    update(payload) {
-        return this.updateSchedule.execute(payload.id, payload.data);
+    history(payload) {
+        return this.getHistory.execute(payload.vehicleId, payload.from, payload.to);
     }
 };
-exports.SchedulesController = SchedulesController;
+exports.TelemetryController = TelemetryController;
 __decorate([
-    (0, microservices_1.MessagePattern)(contracts_1.SCHEDULES_PATTERNS.CREATE),
-    __param(0, (0, microservices_1.Payload)()),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [typeof (_f = typeof domain_1.CreateScheduleDto !== "undefined" && domain_1.CreateScheduleDto) === "function" ? _f : Object]),
-    __metadata("design:returntype", void 0)
-], SchedulesController.prototype, "create", null);
-__decorate([
-    (0, microservices_1.MessagePattern)(contracts_1.SCHEDULES_PATTERNS.FIND_ONE),
+    (0, microservices_1.EventPattern)(contracts_1.TELEMETRY_PATTERNS.RECORD),
     __param(0, (0, microservices_1.Payload)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
-], SchedulesController.prototype, "findOne", null);
+], TelemetryController.prototype, "record", null);
 __decorate([
-    (0, microservices_1.MessagePattern)(contracts_1.SCHEDULES_PATTERNS.FIND_ALL),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
-    __metadata("design:returntype", void 0)
-], SchedulesController.prototype, "findAll", null);
-__decorate([
-    (0, microservices_1.MessagePattern)(contracts_1.SCHEDULES_PATTERNS.FIND_TODAY),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
-    __metadata("design:returntype", void 0)
-], SchedulesController.prototype, "findToday", null);
-__decorate([
-    (0, microservices_1.MessagePattern)(contracts_1.SCHEDULES_PATTERNS.UPDATE),
+    (0, microservices_1.MessagePattern)(contracts_1.TELEMETRY_PATTERNS.GET_LATEST),
     __param(0, (0, microservices_1.Payload)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
-], SchedulesController.prototype, "update", null);
-exports.SchedulesController = SchedulesController = __decorate([
+], TelemetryController.prototype, "latest", null);
+__decorate([
+    (0, microservices_1.MessagePattern)(contracts_1.TELEMETRY_PATTERNS.GET_HISTORY),
+    __param(0, (0, microservices_1.Payload)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], TelemetryController.prototype, "history", null);
+exports.TelemetryController = TelemetryController = __decorate([
     (0, common_1.Controller)(),
-    __metadata("design:paramtypes", [typeof (_a = typeof create_schedule_use_case_1.CreateScheduleUseCase !== "undefined" && create_schedule_use_case_1.CreateScheduleUseCase) === "function" ? _a : Object, typeof (_b = typeof find_schedule_use_case_1.FindScheduleUseCase !== "undefined" && find_schedule_use_case_1.FindScheduleUseCase) === "function" ? _b : Object, typeof (_c = typeof find_all_schedules_use_case_1.FindAllSchedulesUseCase !== "undefined" && find_all_schedules_use_case_1.FindAllSchedulesUseCase) === "function" ? _c : Object, typeof (_d = typeof find_today_schedules_use_case_1.FindTodaySchedulesUseCase !== "undefined" && find_today_schedules_use_case_1.FindTodaySchedulesUseCase) === "function" ? _d : Object, typeof (_e = typeof update_schedule_use_case_1.UpdateScheduleUseCase !== "undefined" && update_schedule_use_case_1.UpdateScheduleUseCase) === "function" ? _e : Object])
-], SchedulesController);
+    __metadata("design:paramtypes", [typeof (_a = typeof record_telemetry_use_case_1.RecordTelemetryUseCase !== "undefined" && record_telemetry_use_case_1.RecordTelemetryUseCase) === "function" ? _a : Object, typeof (_b = typeof get_latest_telemetry_use_case_1.GetLatestTelemetryUseCase !== "undefined" && get_latest_telemetry_use_case_1.GetLatestTelemetryUseCase) === "function" ? _b : Object, typeof (_c = typeof get_telemetry_history_use_case_1.GetTelemetryHistoryUseCase !== "undefined" && get_telemetry_history_use_case_1.GetTelemetryHistoryUseCase) === "function" ? _c : Object])
+], TelemetryController);
 
 
 /***/ },
 
-/***/ "./apps/main-server/src/schedules/schedules.module.ts"
+/***/ "./apps/main-server/src/telemetry/telemetry.module.ts"
 /*!************************************************************!*\
-  !*** ./apps/main-server/src/schedules/schedules.module.ts ***!
+  !*** ./apps/main-server/src/telemetry/telemetry.module.ts ***!
   \************************************************************/
 (__unused_webpack_module, exports, __webpack_require__) {
 
@@ -2175,33 +2634,29 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.SchedulesModule = void 0;
+exports.TelemetryModule = void 0;
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
-const schedule_repository_1 = __webpack_require__(/*! ./domain/repositories/schedule.repository */ "./apps/main-server/src/schedules/domain/repositories/schedule.repository.ts");
-const supabase_schedule_repository_1 = __webpack_require__(/*! ./infrastructure/persistence/supabase-schedule.repository */ "./apps/main-server/src/schedules/infrastructure/persistence/supabase-schedule.repository.ts");
-const create_schedule_use_case_1 = __webpack_require__(/*! ./application/use-cases/create-schedule.use-case */ "./apps/main-server/src/schedules/application/use-cases/create-schedule.use-case.ts");
-const find_schedule_use_case_1 = __webpack_require__(/*! ./application/use-cases/find-schedule.use-case */ "./apps/main-server/src/schedules/application/use-cases/find-schedule.use-case.ts");
-const find_all_schedules_use_case_1 = __webpack_require__(/*! ./application/use-cases/find-all-schedules.use-case */ "./apps/main-server/src/schedules/application/use-cases/find-all-schedules.use-case.ts");
-const find_today_schedules_use_case_1 = __webpack_require__(/*! ./application/use-cases/find-today-schedules.use-case */ "./apps/main-server/src/schedules/application/use-cases/find-today-schedules.use-case.ts");
-const update_schedule_use_case_1 = __webpack_require__(/*! ./application/use-cases/update-schedule.use-case */ "./apps/main-server/src/schedules/application/use-cases/update-schedule.use-case.ts");
-const schedules_controller_1 = __webpack_require__(/*! ./schedules.controller */ "./apps/main-server/src/schedules/schedules.controller.ts");
-let SchedulesModule = class SchedulesModule {
+const device_telemetry_repository_1 = __webpack_require__(/*! ./domain/repositories/device-telemetry.repository */ "./apps/main-server/src/telemetry/domain/repositories/device-telemetry.repository.ts");
+const supabase_device_telemetry_repository_1 = __webpack_require__(/*! ./infrastructure/persistence/supabase-device-telemetry.repository */ "./apps/main-server/src/telemetry/infrastructure/persistence/supabase-device-telemetry.repository.ts");
+const record_telemetry_use_case_1 = __webpack_require__(/*! ./application/use-cases/record-telemetry.use-case */ "./apps/main-server/src/telemetry/application/use-cases/record-telemetry.use-case.ts");
+const get_latest_telemetry_use_case_1 = __webpack_require__(/*! ./application/use-cases/get-latest-telemetry.use-case */ "./apps/main-server/src/telemetry/application/use-cases/get-latest-telemetry.use-case.ts");
+const get_telemetry_history_use_case_1 = __webpack_require__(/*! ./application/use-cases/get-telemetry-history.use-case */ "./apps/main-server/src/telemetry/application/use-cases/get-telemetry-history.use-case.ts");
+const telemetry_controller_1 = __webpack_require__(/*! ./telemetry.controller */ "./apps/main-server/src/telemetry/telemetry.controller.ts");
+let TelemetryModule = class TelemetryModule {
 };
-exports.SchedulesModule = SchedulesModule;
-exports.SchedulesModule = SchedulesModule = __decorate([
+exports.TelemetryModule = TelemetryModule;
+exports.TelemetryModule = TelemetryModule = __decorate([
     (0, common_1.Module)({
-        controllers: [schedules_controller_1.SchedulesController],
+        controllers: [telemetry_controller_1.TelemetryController],
         providers: [
-            { provide: schedule_repository_1.SCHEDULE_REPOSITORY, useClass: supabase_schedule_repository_1.SupabaseScheduleRepository },
-            create_schedule_use_case_1.CreateScheduleUseCase,
-            find_schedule_use_case_1.FindScheduleUseCase,
-            find_all_schedules_use_case_1.FindAllSchedulesUseCase,
-            find_today_schedules_use_case_1.FindTodaySchedulesUseCase,
-            update_schedule_use_case_1.UpdateScheduleUseCase,
+            { provide: device_telemetry_repository_1.DEVICE_TELEMETRY_REPOSITORY, useClass: supabase_device_telemetry_repository_1.SupabaseDeviceTelemetryRepository },
+            record_telemetry_use_case_1.RecordTelemetryUseCase,
+            get_latest_telemetry_use_case_1.GetLatestTelemetryUseCase,
+            get_telemetry_history_use_case_1.GetTelemetryHistoryUseCase,
         ],
-        exports: [schedule_repository_1.SCHEDULE_REPOSITORY],
+        exports: [device_telemetry_repository_1.DEVICE_TELEMETRY_REPOSITORY],
     })
-], SchedulesModule);
+], TelemetryModule);
 
 
 /***/ },
@@ -2926,10 +3381,13 @@ class Vehicle {
     id;
     economicNumber;
     plates;
+    type;
     status;
     brand;
     model;
     year;
+    capacityTons;
+    notes;
     createdAt;
     constructor(data) {
         Object.assign(this, data);
@@ -2987,7 +3445,16 @@ let SupabaseVehicleRepository = class SupabaseVehicleRepository {
     async create(dto) {
         const { data, error } = await this.supabase
             .from('vehicles')
-            .insert({ economic_number: dto.economicNumber, plates: dto.plates, brand: dto.brand, model: dto.model, year: dto.year })
+            .insert({
+            economic_number: dto.economicNumber,
+            plates: dto.plates,
+            type: dto.type,
+            capacity_tons: dto.capacityTons,
+            brand: dto.brand,
+            model: dto.model,
+            year: dto.year,
+            notes: dto.notes,
+        })
             .select()
             .single();
         this.handleError(error);
@@ -3014,12 +3481,18 @@ let SupabaseVehicleRepository = class SupabaseVehicleRepository {
             patch.economic_number = partial.economicNumber;
         if (partial.plates)
             patch.plates = partial.plates;
+        if (partial.type)
+            patch.type = partial.type;
         if (partial.brand !== undefined)
             patch.brand = partial.brand;
         if (partial.model !== undefined)
             patch.model = partial.model;
         if (partial.year !== undefined)
             patch.year = partial.year;
+        if (partial.capacityTons !== undefined)
+            patch.capacity_tons = partial.capacityTons;
+        if (partial.notes !== undefined)
+            patch.notes = partial.notes;
         const { data, error } = await this.supabase.from('vehicles').update(patch).eq('id', id).select().single();
         this.handleError(error);
         return new vehicle_entity_1.Vehicle(this.toEntity(data));
@@ -3029,10 +3502,13 @@ let SupabaseVehicleRepository = class SupabaseVehicleRepository {
             id: row.id,
             economicNumber: row.economic_number,
             plates: row.plates,
+            type: row.type,
             status: row.status,
             brand: row.brand,
             model: row.model,
             year: row.year,
+            capacityTons: row.capacity_tons,
+            notes: row.notes,
             createdAt: new Date(row.created_at),
         };
     }
@@ -3215,6 +3691,7 @@ exports.COLLECTIONS_PATTERNS = {
     FIND_ACTIVE: 'collections.find-active',
     START: 'collections.start',
     END: 'collections.end',
+    MARK_INCOMPLETE: 'collections.mark-incomplete',
 };
 
 
@@ -3264,9 +3741,10 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 __exportStar(__webpack_require__(/*! ./users/users.patterns */ "./libs/contracts/src/users/users.patterns.ts"), exports);
 __exportStar(__webpack_require__(/*! ./vehicles/vehicles.patterns */ "./libs/contracts/src/vehicles/vehicles.patterns.ts"), exports);
 __exportStar(__webpack_require__(/*! ./routes/routes.patterns */ "./libs/contracts/src/routes/routes.patterns.ts"), exports);
-__exportStar(__webpack_require__(/*! ./schedules/schedules.patterns */ "./libs/contracts/src/schedules/schedules.patterns.ts"), exports);
+__exportStar(__webpack_require__(/*! ./shifts/shifts.patterns */ "./libs/contracts/src/shifts/shifts.patterns.ts"), exports);
 __exportStar(__webpack_require__(/*! ./collections/collections.patterns */ "./libs/contracts/src/collections/collections.patterns.ts"), exports);
 __exportStar(__webpack_require__(/*! ./gps/gps.patterns */ "./libs/contracts/src/gps/gps.patterns.ts"), exports);
+__exportStar(__webpack_require__(/*! ./telemetry/telemetry.patterns */ "./libs/contracts/src/telemetry/telemetry.patterns.ts"), exports);
 
 
 /***/ },
@@ -3290,21 +3768,38 @@ exports.ROUTES_PATTERNS = {
 
 /***/ },
 
-/***/ "./libs/contracts/src/schedules/schedules.patterns.ts"
+/***/ "./libs/contracts/src/shifts/shifts.patterns.ts"
+/*!******************************************************!*\
+  !*** ./libs/contracts/src/shifts/shifts.patterns.ts ***!
+  \******************************************************/
+(__unused_webpack_module, exports) {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.SHIFTS_PATTERNS = void 0;
+exports.SHIFTS_PATTERNS = {
+    CREATE: 'shifts.create',
+    FIND_ONE: 'shifts.findOne',
+    FIND_ALL: 'shifts.findAll',
+    UPDATE: 'shifts.update',
+};
+
+
+/***/ },
+
+/***/ "./libs/contracts/src/telemetry/telemetry.patterns.ts"
 /*!************************************************************!*\
-  !*** ./libs/contracts/src/schedules/schedules.patterns.ts ***!
+  !*** ./libs/contracts/src/telemetry/telemetry.patterns.ts ***!
   \************************************************************/
 (__unused_webpack_module, exports) {
 
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.SCHEDULES_PATTERNS = void 0;
-exports.SCHEDULES_PATTERNS = {
-    CREATE: 'schedules.create',
-    FIND_ONE: 'schedules.find-one',
-    FIND_ALL: 'schedules.find-all',
-    UPDATE: 'schedules.update',
-    FIND_TODAY: 'schedules.find-today',
+exports.TELEMETRY_PATTERNS = void 0;
+exports.TELEMETRY_PATTERNS = {
+    RECORD: 'telemetry.record',
+    GET_LATEST: 'telemetry.getLatest',
+    GET_HISTORY: 'telemetry.getHistory',
 };
 
 
@@ -3350,6 +3845,18 @@ exports.VEHICLES_PATTERNS = {
 
 /***/ },
 
+/***/ "./libs/domain/src/campaigns/interfaces/campaign.interface.ts"
+/*!********************************************************************!*\
+  !*** ./libs/domain/src/campaigns/interfaces/campaign.interface.ts ***!
+  \********************************************************************/
+(__unused_webpack_module, exports) {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+
+
+/***/ },
+
 /***/ "./libs/domain/src/collections/dto/create-collection.dto.ts"
 /*!******************************************************************!*\
   !*** ./libs/domain/src/collections/dto/create-collection.dto.ts ***!
@@ -3363,7 +3870,10 @@ class CreateCollectionDto {
     vehicleId;
     routeId;
     driverId;
+    shiftId;
     scheduledDate;
+    priority;
+    notes;
 }
 exports.CreateCollectionDto = CreateCollectionDto;
 
@@ -3397,6 +3907,9 @@ class GpsPingDto {
     lat;
     lng;
     accuracy;
+    batteryPct;
+    gpsQuality;
+    gsmSignalDbm;
     timestamp;
 }
 exports.GpsPingDto = GpsPingDto;
@@ -3444,12 +3957,15 @@ __exportStar(__webpack_require__(/*! ./vehicles/interfaces/vehicle.interface */ 
 __exportStar(__webpack_require__(/*! ./vehicles/dto/create-vehicle.dto */ "./libs/domain/src/vehicles/dto/create-vehicle.dto.ts"), exports);
 __exportStar(__webpack_require__(/*! ./routes/interfaces/route.interface */ "./libs/domain/src/routes/interfaces/route.interface.ts"), exports);
 __exportStar(__webpack_require__(/*! ./routes/dto/create-route.dto */ "./libs/domain/src/routes/dto/create-route.dto.ts"), exports);
-__exportStar(__webpack_require__(/*! ./schedules/interfaces/schedule.interface */ "./libs/domain/src/schedules/interfaces/schedule.interface.ts"), exports);
-__exportStar(__webpack_require__(/*! ./schedules/dto/create-schedule.dto */ "./libs/domain/src/schedules/dto/create-schedule.dto.ts"), exports);
+__exportStar(__webpack_require__(/*! ./shifts/interfaces/shift.interface */ "./libs/domain/src/shifts/interfaces/shift.interface.ts"), exports);
+__exportStar(__webpack_require__(/*! ./shifts/dto/create-shift.dto */ "./libs/domain/src/shifts/dto/create-shift.dto.ts"), exports);
 __exportStar(__webpack_require__(/*! ./collections/interfaces/collection.interface */ "./libs/domain/src/collections/interfaces/collection.interface.ts"), exports);
 __exportStar(__webpack_require__(/*! ./collections/dto/create-collection.dto */ "./libs/domain/src/collections/dto/create-collection.dto.ts"), exports);
 __exportStar(__webpack_require__(/*! ./gps/interfaces/gps-log.interface */ "./libs/domain/src/gps/interfaces/gps-log.interface.ts"), exports);
 __exportStar(__webpack_require__(/*! ./gps/dto/gps-ping.dto */ "./libs/domain/src/gps/dto/gps-ping.dto.ts"), exports);
+__exportStar(__webpack_require__(/*! ./telemetry/interfaces/device-telemetry.interface */ "./libs/domain/src/telemetry/interfaces/device-telemetry.interface.ts"), exports);
+__exportStar(__webpack_require__(/*! ./campaigns/interfaces/campaign.interface */ "./libs/domain/src/campaigns/interfaces/campaign.interface.ts"), exports);
+__exportStar(__webpack_require__(/*! ./waste-stats/interfaces/waste-stats.interface */ "./libs/domain/src/waste-stats/interfaces/waste-stats.interface.ts"), exports);
 
 
 /***/ },
@@ -3466,7 +3982,11 @@ exports.CreateRouteDto = void 0;
 class CreateRouteDto {
     name;
     description;
+    routeType;
     geometry;
+    hasSteepTerrain;
+    hasNarrowAlleys;
+    collectionNotes;
 }
 exports.CreateRouteDto = CreateRouteDto;
 
@@ -3485,30 +4005,41 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 
 /***/ },
 
-/***/ "./libs/domain/src/schedules/dto/create-schedule.dto.ts"
+/***/ "./libs/domain/src/shifts/dto/create-shift.dto.ts"
+/*!********************************************************!*\
+  !*** ./libs/domain/src/shifts/dto/create-shift.dto.ts ***!
+  \********************************************************/
+(__unused_webpack_module, exports) {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.CreateShiftDto = void 0;
+class CreateShiftDto {
+    name;
+    startTime;
+    endTime;
+}
+exports.CreateShiftDto = CreateShiftDto;
+
+
+/***/ },
+
+/***/ "./libs/domain/src/shifts/interfaces/shift.interface.ts"
 /*!**************************************************************!*\
-  !*** ./libs/domain/src/schedules/dto/create-schedule.dto.ts ***!
+  !*** ./libs/domain/src/shifts/interfaces/shift.interface.ts ***!
   \**************************************************************/
 (__unused_webpack_module, exports) {
 
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.CreateScheduleDto = void 0;
-class CreateScheduleDto {
-    routeId;
-    daysOfWeek;
-    startTime;
-    endTime;
-}
-exports.CreateScheduleDto = CreateScheduleDto;
 
 
 /***/ },
 
-/***/ "./libs/domain/src/schedules/interfaces/schedule.interface.ts"
-/*!********************************************************************!*\
-  !*** ./libs/domain/src/schedules/interfaces/schedule.interface.ts ***!
-  \********************************************************************/
+/***/ "./libs/domain/src/telemetry/interfaces/device-telemetry.interface.ts"
+/*!****************************************************************************!*\
+  !*** ./libs/domain/src/telemetry/interfaces/device-telemetry.interface.ts ***!
+  \****************************************************************************/
 (__unused_webpack_module, exports) {
 
 
@@ -3561,9 +4092,12 @@ exports.CreateVehicleDto = void 0;
 class CreateVehicleDto {
     economicNumber;
     plates;
+    type;
+    capacityTons;
     brand;
     model;
     year;
+    notes;
 }
 exports.CreateVehicleDto = CreateVehicleDto;
 
@@ -3574,6 +4108,18 @@ exports.CreateVehicleDto = CreateVehicleDto;
 /*!******************************************************************!*\
   !*** ./libs/domain/src/vehicles/interfaces/vehicle.interface.ts ***!
   \******************************************************************/
+(__unused_webpack_module, exports) {
+
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+
+
+/***/ },
+
+/***/ "./libs/domain/src/waste-stats/interfaces/waste-stats.interface.ts"
+/*!*************************************************************************!*\
+  !*** ./libs/domain/src/waste-stats/interfaces/waste-stats.interface.ts ***!
+  \*************************************************************************/
 (__unused_webpack_module, exports) {
 
 

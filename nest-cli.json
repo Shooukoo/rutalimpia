@@ -54,6 +54,15 @@
       "compilerOptions": {
         "tsConfigPath": "libs/domain/tsconfig.lib.json"
       }
+    },
+    "mqtt-bridge": {
+      "type": "application",
+      "root": "apps/mqtt-bridge",
+      "entryFile": "main",
+      "sourceRoot": "apps/mqtt-bridge/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/mqtt-bridge/tsconfig.app.json"
+      }
     }
   }
-}
+}

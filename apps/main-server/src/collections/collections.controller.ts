@@ -9,6 +9,7 @@ import { FindAllCollectionsUseCase } from './application/use-cases/find-all-coll
 import { FindActiveCollectionsUseCase } from './application/use-cases/find-active-collections.use-case';
 import { StartCollectionUseCase } from './application/use-cases/start-collection.use-case';
 import { EndCollectionUseCase } from './application/use-cases/end-collection.use-case';
+import { MarkIncompleteCollectionUseCase } from './application/use-cases/mark-incomplete-collection.use-case';
 
 @Controller()
 export class CollectionsController {
@@ -19,6 +20,7 @@ export class CollectionsController {
     private readonly findActiveCollections: FindActiveCollectionsUseCase,
     private readonly startCollection: StartCollectionUseCase,
     private readonly endCollection: EndCollectionUseCase,
+    private readonly markIncompleteCollection: MarkIncompleteCollectionUseCase,
   ) {}
 
   @MessagePattern(COLLECTIONS_PATTERNS.CREATE)
@@ -49,5 +51,10 @@ export class CollectionsController {
   @MessagePattern(COLLECTIONS_PATTERNS.END)
   end(@Payload() payload: { id: string }) {
     return this.endCollection.execute(payload.id);
+  }
+
+  @MessagePattern(COLLECTIONS_PATTERNS.MARK_INCOMPLETE)
+  markIncomplete(@Payload() payload: { id: string; reason: string }) {
+    return this.markIncompleteCollection.execute(payload.id, payload.reason);
   }
 }

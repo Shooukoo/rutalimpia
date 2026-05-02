@@ -1,5 +1,5 @@
 import { Controller } from '@nestjs/common';
-import { MessagePattern, Payload } from '@nestjs/microservices';
+import { EventPattern, MessagePattern, Payload } from '@nestjs/microservices';
 import { GPS_PATTERNS } from '@app/contracts';
 import { GpsPingDto } from '@app/domain';
 import { RecordGpsPingUseCase } from './application/use-cases/record-gps-ping.use-case';
@@ -16,6 +16,12 @@ export class GpsController {
 
   @MessagePattern(GPS_PATTERNS.PING)
   ping(@Payload() dto: GpsPingDto) {
+    return this.recordPing.execute(dto);
+  }
+
+  /** Handles fire-and-forget emit() from mqtt-bridge (hardware sensors) */
+  @EventPattern(GPS_PATTERNS.PING)
+  pingEvent(@Payload() dto: GpsPingDto) {
     return this.recordPing.execute(dto);
   }
 

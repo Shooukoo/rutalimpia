@@ -7,6 +7,7 @@ import { FindAllCollectionsUseCase } from './application/use-cases/find-all-coll
 import { FindActiveCollectionsUseCase } from './application/use-cases/find-active-collections.use-case';
 import { StartCollectionUseCase } from './application/use-cases/start-collection.use-case';
 import { EndCollectionUseCase } from './application/use-cases/end-collection.use-case';
+import { MarkIncompleteCollectionUseCase } from './application/use-cases/mark-incomplete-collection.use-case';
 import { CollectionsController } from './collections.controller';
 
 @Module({
@@ -19,6 +20,7 @@ import { CollectionsController } from './collections.controller';
     FindActiveCollectionsUseCase,
     StartCollectionUseCase,
     EndCollectionUseCase,
+    MarkIncompleteCollectionUseCase,
   ],
   exports: [COLLECTION_REPOSITORY],
 })
