@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.gitignore
+.env
+*.md
+docker-compose.yml
+supabase/
+coverage/
+test/
+src/**/*.spec.ts
+apps/**/*.spec.ts
+libs/**/*.spec.ts

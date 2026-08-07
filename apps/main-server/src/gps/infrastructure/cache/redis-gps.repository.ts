@@ -19,6 +19,8 @@ export class RedisGpsRepository implements IGpsRealtimeRepository {
       gsmSignalDbm: dto.gsmSignalDbm,
       timestamp: dto.timestamp,
       collectionId: dto.collectionId,
+      truckCapacity: dto.truckCapacity,
+      event: dto.event,
     });
     const posKey    = `vehicle:${dto.vehicleId}:position`;
     const bufferKey = `vehicle:${dto.vehicleId}:buffer`;

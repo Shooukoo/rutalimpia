@@ -19,6 +19,8 @@ export class SupabaseGpsLogRepository implements IGpsLogRepository {
       gpsQuality:   l.gpsQuality,
       gsmSignalDbm: l.gsmSignalDbm,
       timestamp:    l.timestamp.toISOString(),
+      truckCapacity: l.truckCapacity ?? null,
+      event:        l.event ?? null,
     }));
     const { error } = await this.supabase.rpc('flush_gps_logs', { p_logs: payload });
     this.handleError(error);

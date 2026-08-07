@@ -10,4 +10,6 @@ export class GpsPingDto {
   gpsQuality: GpsQuality;
   gsmSignalDbm: number;
   timestamp: string;  // ISO 8601
+  truckCapacity?: 'vacio' | 'algo_lleno' | 'medio' | 'lleno';
+  event?: string;
 }

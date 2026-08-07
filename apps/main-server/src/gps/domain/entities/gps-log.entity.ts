@@ -10,6 +10,8 @@ export class GpsLog implements IGpsLog {
   gpsQuality: GpsQuality;
   gsmSignalDbm: number;
   timestamp: Date;
+  truckCapacity?: 'vacio' | 'algo_lleno' | 'medio' | 'lleno';
+  event?: string;
 
   constructor(data: IGpsLog) {
     Object.assign(this, data);

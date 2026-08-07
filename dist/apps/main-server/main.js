@@ -81,6 +81,75 @@ exports.SupabaseModule = SupabaseModule = __decorate([
 
 /***/ },
 
+/***/ "./apps/main-server/src/ai-analysis/ai-analysis.module.ts"
+/*!****************************************************************!*\
+  !*** ./apps/main-server/src/ai-analysis/ai-analysis.module.ts ***!
+  \****************************************************************/
+(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.AiAnalysisModule = void 0;
+const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
+const ai_analysis_service_1 = __webpack_require__(/*! ./ai-analysis.service */ "./apps/main-server/src/ai-analysis/ai-analysis.service.ts");
+let AiAnalysisModule = class AiAnalysisModule {
+};
+exports.AiAnalysisModule = AiAnalysisModule;
+exports.AiAnalysisModule = AiAnalysisModule = __decorate([
+    (0, common_1.Module)({
+        providers: [ai_analysis_service_1.AiAnalysisService],
+        exports: [ai_analysis_service_1.AiAnalysisService],
+    })
+], AiAnalysisModule);
+
+
+/***/ },
+
+/***/ "./apps/main-server/src/ai-analysis/ai-analysis.service.ts"
+/*!*****************************************************************!*\
+  !*** ./apps/main-server/src/ai-analysis/ai-analysis.service.ts ***!
+  \*****************************************************************/
+(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var AiAnalysisService_1;
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.AiAnalysisService = void 0;
+const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
+let AiAnalysisService = AiAnalysisService_1 = class AiAnalysisService {
+    logger = new common_1.Logger(AiAnalysisService_1.name);
+    async analyzeEvent(vehicleId, event, capacity, lat, lng) {
+        this.logger.log(`🤖 AI Analysis Triggered for vehicle ${vehicleId}`);
+        this.logger.log(`🤖 Event: ${event} | Capacity: ${capacity}`);
+        this.logger.log(`🤖 Location: ${lat}, ${lng}`);
+        if (event === 'bloqueo_ruta') {
+            this.logger.warn(`🤖 [IA RECOMIENDA]: Recalculando ruta óptima para evadir el bloqueo en ${lat}, ${lng}...`);
+        }
+        if (event === 'solicitud_nueva_ruta' || capacity === 'lleno') {
+            this.logger.warn(`🤖 [IA RECOMIENDA]: Camión lleno. Enviando ruta hacia el vertedero municipal más cercano.`);
+        }
+    }
+};
+exports.AiAnalysisService = AiAnalysisService;
+exports.AiAnalysisService = AiAnalysisService = AiAnalysisService_1 = __decorate([
+    (0, common_1.Injectable)()
+], AiAnalysisService);
+
+
+/***/ },
+
 /***/ "./apps/main-server/src/app.module.ts"
 /*!********************************************!*\
   !*** ./apps/main-server/src/app.module.ts ***!
@@ -99,6 +168,8 @@ exports.AppModule = void 0;
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
 const config_1 = __webpack_require__(/*! @nestjs/config */ "@nestjs/config");
 const schedule_1 = __webpack_require__(/*! @nestjs/schedule */ "@nestjs/schedule");
+const throttler_1 = __webpack_require__(/*! @nestjs/throttler */ "@nestjs/throttler");
+const core_1 = __webpack_require__(/*! @nestjs/core */ "@nestjs/core");
 const supabase_module_1 = __webpack_require__(/*! ./_infra/database/supabase.module */ "./apps/main-server/src/_infra/database/supabase.module.ts");
 const redis_module_1 = __webpack_require__(/*! ./_infra/cache/redis.module */ "./apps/main-server/src/_infra/cache/redis.module.ts");
 const users_module_1 = __webpack_require__(/*! ./users/users.module */ "./apps/main-server/src/users/users.module.ts");
@@ -108,6 +179,7 @@ const shifts_module_1 = __webpack_require__(/*! ./shifts/shifts.module */ "./app
 const collections_module_1 = __webpack_require__(/*! ./collections/collections.module */ "./apps/main-server/src/collections/collections.module.ts");
 const gps_module_1 = __webpack_require__(/*! ./gps/gps.module */ "./apps/main-server/src/gps/gps.module.ts");
 const telemetry_module_1 = __webpack_require__(/*! ./telemetry/telemetry.module */ "./apps/main-server/src/telemetry/telemetry.module.ts");
+const ai_analysis_module_1 = __webpack_require__(/*! ./ai-analysis/ai-analysis.module */ "./apps/main-server/src/ai-analysis/ai-analysis.module.ts");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -116,6 +188,10 @@ exports.AppModule = AppModule = __decorate([
         imports: [
             config_1.ConfigModule.forRoot({ isGlobal: true }),
             schedule_1.ScheduleModule.forRoot(),
+            throttler_1.ThrottlerModule.forRoot([{
+                    ttl: 60000,
+                    limit: 100,
+                }]),
             supabase_module_1.SupabaseModule,
             redis_module_1.RedisModule,
             users_module_1.UsersModule,
@@ -125,6 +201,13 @@ exports.AppModule = AppModule = __decorate([
             collections_module_1.CollectionsModule,
             gps_module_1.GpsModule,
             telemetry_module_1.TelemetryModule,
+            ai_analysis_module_1.AiAnalysisModule,
+        ],
+        providers: [
+            {
+                provide: core_1.APP_GUARD,
+                useClass: throttler_1.ThrottlerGuard,
+            },
         ],
     })
 ], AppModule);
@@ -824,6 +907,10 @@ let GpsFlushService = GpsFlushService_1 = class GpsFlushService {
     realtimeRepo;
     logRepo;
     logger = new common_1.Logger(GpsFlushService_1.name);
+    safeDate(value) {
+        const d = new Date(value);
+        return isNaN(d.getTime()) ? new Date() : d;
+    }
     constructor(realtimeRepo, logRepo) {
         this.realtimeRepo = realtimeRepo;
         this.logRepo = logRepo;
@@ -850,7 +937,9 @@ let GpsFlushService = GpsFlushService_1 = class GpsFlushService {
             batteryPct: p.batteryPct,
             gpsQuality: p.gpsQuality,
             gsmSignalDbm: p.gsmSignalDbm,
-            timestamp: new Date(p.timestamp),
+            timestamp: this.safeDate(p.timestamp),
+            truckCapacity: p.truckCapacity,
+            event: p.event,
         }));
         try {
             await this.logRepo.flush(logs);
@@ -987,24 +1076,63 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
+var RecordGpsPingUseCase_1;
+var _a;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.RecordGpsPingUseCase = void 0;
 const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
 const gps_realtime_repository_1 = __webpack_require__(/*! ../../domain/repositories/gps-realtime.repository */ "./apps/main-server/src/gps/domain/repositories/gps-realtime.repository.ts");
-let RecordGpsPingUseCase = class RecordGpsPingUseCase {
+const gps_log_repository_1 = __webpack_require__(/*! ../../domain/repositories/gps-log.repository */ "./apps/main-server/src/gps/domain/repositories/gps-log.repository.ts");
+const gps_log_entity_1 = __webpack_require__(/*! ../../domain/entities/gps-log.entity */ "./apps/main-server/src/gps/domain/entities/gps-log.entity.ts");
+const ai_analysis_service_1 = __webpack_require__(/*! ../../../ai-analysis/ai-analysis.service */ "./apps/main-server/src/ai-analysis/ai-analysis.service.ts");
+let RecordGpsPingUseCase = RecordGpsPingUseCase_1 = class RecordGpsPingUseCase {
     realtimeRepo;
-    constructor(realtimeRepo) {
+    logRepo;
+    aiAnalysis;
+    logger = new common_1.Logger(RecordGpsPingUseCase_1.name);
+    constructor(realtimeRepo, logRepo, aiAnalysis) {
         this.realtimeRepo = realtimeRepo;
+        this.logRepo = logRepo;
+        this.aiAnalysis = aiAnalysis;
     }
     async execute(dto) {
         await this.realtimeRepo.ping(dto);
+        try {
+            const timestamp = this.safeDate(dto.timestamp);
+            const log = new gps_log_entity_1.GpsLog({
+                id: '',
+                vehicleId: dto.vehicleId,
+                collectionId: dto.collectionId,
+                location: { type: 'Point', coordinates: [dto.lng, dto.lat] },
+                accuracy: dto.accuracy,
+                batteryPct: dto.batteryPct ?? 0,
+                gpsQuality: dto.gpsQuality,
+                gsmSignalDbm: dto.gsmSignalDbm ?? 0,
+                timestamp,
+                truckCapacity: dto.truckCapacity,
+                event: dto.event,
+            });
+            await this.logRepo.flush([log]);
+            this.logger.log(`[DB] ✅ Ping guardado en Supabase para vehículo ${dto.vehicleId}`);
+        }
+        catch (err) {
+            this.logger.warn(`[DB] ⚠️ Fallo guardado directo, el cron de respaldo lo reintentará: ${err.message}`);
+        }
+        if (dto.event || dto.truckCapacity === 'lleno') {
+            this.aiAnalysis.analyzeEvent(dto.vehicleId, dto.event || 'none', dto.truckCapacity || 'desconocido', dto.lat, dto.lng).catch(e => console.error('Error in AI Analysis:', e));
+        }
+    }
+    safeDate(value) {
+        const d = new Date(value);
+        return isNaN(d.getTime()) ? new Date() : d;
     }
 };
 exports.RecordGpsPingUseCase = RecordGpsPingUseCase;
-exports.RecordGpsPingUseCase = RecordGpsPingUseCase = __decorate([
+exports.RecordGpsPingUseCase = RecordGpsPingUseCase = RecordGpsPingUseCase_1 = __decorate([
     (0, common_1.Injectable)(),
     __param(0, (0, common_1.Inject)(gps_realtime_repository_1.GPS_REALTIME_REPOSITORY)),
-    __metadata("design:paramtypes", [Object])
+    __param(1, (0, common_1.Inject)(gps_log_repository_1.GPS_LOG_REPOSITORY)),
+    __metadata("design:paramtypes", [Object, Object, typeof (_a = typeof ai_analysis_service_1.AiAnalysisService !== "undefined" && ai_analysis_service_1.AiAnalysisService) === "function" ? _a : Object])
 ], RecordGpsPingUseCase);
 
 
@@ -1029,6 +1157,8 @@ class GpsLog {
     gpsQuality;
     gsmSignalDbm;
     timestamp;
+    truckCapacity;
+    event;
     constructor(data) {
         Object.assign(this, data);
     }
@@ -1178,11 +1308,13 @@ const record_gps_ping_use_case_1 = __webpack_require__(/*! ./application/use-cas
 const get_live_gps_use_case_1 = __webpack_require__(/*! ./application/use-cases/get-live-gps.use-case */ "./apps/main-server/src/gps/application/use-cases/get-live-gps.use-case.ts");
 const get_gps_history_use_case_1 = __webpack_require__(/*! ./application/use-cases/get-gps-history.use-case */ "./apps/main-server/src/gps/application/use-cases/get-gps-history.use-case.ts");
 const gps_controller_1 = __webpack_require__(/*! ./gps.controller */ "./apps/main-server/src/gps/gps.controller.ts");
+const ai_analysis_module_1 = __webpack_require__(/*! ../ai-analysis/ai-analysis.module */ "./apps/main-server/src/ai-analysis/ai-analysis.module.ts");
 let GpsModule = class GpsModule {
 };
 exports.GpsModule = GpsModule;
 exports.GpsModule = GpsModule = __decorate([
     (0, common_1.Module)({
+        imports: [ai_analysis_module_1.AiAnalysisModule],
         controllers: [gps_controller_1.GpsController],
         providers: [
             { provide: gps_realtime_repository_1.GPS_REALTIME_REPOSITORY, useClass: redis_gps_repository_1.RedisGpsRepository },
@@ -1243,6 +1375,8 @@ let RedisGpsRepository = RedisGpsRepository_1 = class RedisGpsRepository {
             gsmSignalDbm: dto.gsmSignalDbm,
             timestamp: dto.timestamp,
             collectionId: dto.collectionId,
+            truckCapacity: dto.truckCapacity,
+            event: dto.event,
         });
         const posKey = `vehicle:${dto.vehicleId}:position`;
         const bufferKey = `vehicle:${dto.vehicleId}:buffer`;
@@ -1343,6 +1477,8 @@ let SupabaseGpsLogRepository = class SupabaseGpsLogRepository {
             gpsQuality: l.gpsQuality,
             gsmSignalDbm: l.gsmSignalDbm,
             timestamp: l.timestamp.toISOString(),
+            truckCapacity: l.truckCapacity ?? null,
+            event: l.event ?? null,
         }));
         const { error } = await this.supabase.rpc('flush_gps_logs', { p_logs: payload });
         this.handleError(error);
@@ -1382,6 +1518,49 @@ exports.SupabaseGpsLogRepository = SupabaseGpsLogRepository = __decorate([
     __param(0, (0, common_1.Inject)('SUPABASE_CLIENT')),
     __metadata("design:paramtypes", [typeof (_a = typeof supabase_js_1.SupabaseClient !== "undefined" && supabase_js_1.SupabaseClient) === "function" ? _a : Object])
 ], SupabaseGpsLogRepository);
+
+
+/***/ },
+
+/***/ "./apps/main-server/src/main.ts"
+/*!**************************************!*\
+  !*** ./apps/main-server/src/main.ts ***!
+  \**************************************/
+(__unused_webpack_module, exports, __webpack_require__) {
+
+
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+const core_1 = __webpack_require__(/*! @nestjs/core */ "@nestjs/core");
+const common_1 = __webpack_require__(/*! @nestjs/common */ "@nestjs/common");
+const microservices_1 = __webpack_require__(/*! @nestjs/microservices */ "@nestjs/microservices");
+const app_module_1 = __webpack_require__(/*! ./app.module */ "./apps/main-server/src/app.module.ts");
+const helmet_1 = __importDefault(__webpack_require__(/*! helmet */ "helmet"));
+async function bootstrap() {
+    const app = await core_1.NestFactory.create(app_module_1.AppModule);
+    app.use((0, helmet_1.default)());
+    app.enableCors({
+        origin: process.env.CORS_ORIGIN || '*',
+        methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+        credentials: true,
+    });
+    app.useGlobalPipes(new common_1.ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+    }));
+    app.connectMicroservice({
+        transport: microservices_1.Transport.REDIS,
+        options: {
+            url: process.env.REDIS_URL ?? 'redis://localhost:6379',
+        },
+    });
+    await app.startAllMicroservices();
+    await app.listen(process.env.PORT ?? 3000);
+}
+bootstrap();
 
 
 /***/ },
@@ -3911,6 +4090,8 @@ class GpsPingDto {
     gpsQuality;
     gsmSignalDbm;
     timestamp;
+    truckCapacity;
+    event;
 }
 exports.GpsPingDto = GpsPingDto;
 
@@ -4178,6 +4359,16 @@ module.exports = require("@nestjs/schedule");
 
 /***/ },
 
+/***/ "@nestjs/throttler"
+/*!************************************!*\
+  !*** external "@nestjs/throttler" ***!
+  \************************************/
+(module) {
+
+module.exports = require("@nestjs/throttler");
+
+/***/ },
+
 /***/ "@supabase/supabase-js"
 /*!****************************************!*\
   !*** external "@supabase/supabase-js" ***!
@@ -4185,6 +4376,16 @@ module.exports = require("@nestjs/schedule");
 (module) {
 
 module.exports = require("@supabase/supabase-js");
+
+/***/ },
+
+/***/ "helmet"
+/*!*************************!*\
+  !*** external "helmet" ***!
+  \*************************/
+(module) {
+
+module.exports = require("helmet");
 
 /***/ },
 
@@ -4231,32 +4432,11 @@ module.exports = require("ioredis");
 /******/ 	}
 /******/ 	
 /************************************************************************/
-var __webpack_exports__ = {};
-// This entry needs to be wrapped in an IIFE because it needs to be isolated against other modules in the chunk.
-(() => {
-var exports = __webpack_exports__;
-/*!**************************************!*\
-  !*** ./apps/main-server/src/main.ts ***!
-  \**************************************/
-
-Object.defineProperty(exports, "__esModule", ({ value: true }));
-const core_1 = __webpack_require__(/*! @nestjs/core */ "@nestjs/core");
-const microservices_1 = __webpack_require__(/*! @nestjs/microservices */ "@nestjs/microservices");
-const app_module_1 = __webpack_require__(/*! ./app.module */ "./apps/main-server/src/app.module.ts");
-async function bootstrap() {
-    const app = await core_1.NestFactory.create(app_module_1.AppModule);
-    app.connectMicroservice({
-        transport: microservices_1.Transport.NATS,
-        options: {
-            servers: [process.env.NATS_URL ?? 'nats://localhost:4222'],
-        },
-    });
-    await app.startAllMicroservices();
-    await app.listen(process.env.PORT ?? 3000);
-}
-bootstrap();
-
-})();
-
+/******/ 	
+/******/ 	// startup
+/******/ 	// Load entry module and return exports
+/******/ 	// This entry module is referenced by other modules so it can't be inlined
+/******/ 	var __webpack_exports__ = __webpack_require__("./apps/main-server/src/main.ts");
+/******/ 	
 /******/ })()
 ;

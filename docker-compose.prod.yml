@@ -1,0 +1,59 @@
+services:
+  # ==========================================
+  # 1. Base de Datos en Memoria (Mensajería)
+  # ==========================================
+  redis:
+    image: redis:alpine
+    container_name: rutalimpia_redis
+    restart: always
+    ports:
+      - "6379:6379" # Opcional: Solo si necesitas conectarte desde fuera. En prod, mejor no exponerlo si no es necesario.
+    networks:
+      - rutalimpia_net
+
+  # ==========================================
+  # 2. Servidor Principal (API REST / Sockets)
+  # ==========================================
+  main-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rutalimpia_main_server
+    restart: always
+    command: node dist/apps/main-server/main.js
+    ports:
+      - "80:3000" # Mapea el puerto 80 del servidor Oracle al puerto 3000 de NestJS
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - REDIS_URL=redis://redis:6379
+    env_file:
+      - .env # Aquí debes poner tu SUPABASE_URL, SUPABASE_KEY, etc. en el servidor de Oracle
+    depends_on:
+      - redis
+    networks:
+      - rutalimpia_net
+
+  # ==========================================
+  # 3. Puente MQTT (Escucha al ESP32)
+  # ==========================================
+  mqtt-bridge:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rutalimpia_mqtt_bridge
+    restart: always
+    command: node dist/apps/mqtt-bridge/main.js
+    environment:
+      - NODE_ENV=production
+      - REDIS_URL=redis://redis:6379
+    env_file:
+      - .env
+    depends_on:
+      - redis
+    networks:
+      - rutalimpia_net
+
+networks:
+  rutalimpia_net:
+    driver: bridge

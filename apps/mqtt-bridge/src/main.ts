@@ -7,10 +7,10 @@ async function bootstrap() {
   const logger = new Logger('MqttBridge');
   const app = await NestFactory.createApplicationContext(AppModule);
 
-  // Eagerly connect the NATS client so it's ready when MQTT messages arrive
-  const nats = app.get<ClientProxy>('NATS_SERVICE');
-  await nats.connect();
-  logger.log('NATS client connected');
+  // Eagerly connect the Redis client so it's ready when MQTT messages arrive
+  const redis = app.get<ClientProxy>('REDIS_SERVICE');
+  await redis.connect();
+  logger.log('Redis client connected');
 
   logger.log('mqtt-bridge is running');
 }

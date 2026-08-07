@@ -10,6 +10,12 @@ import { GPS_LOG_REPOSITORY } from '../domain/repositories/gps-log.repository';
 export class GpsFlushService {
   private readonly logger = new Logger(GpsFlushService.name);
 
+  /** Devuelve la fecha parseada, o la fecha actual si el valor es inválido */
+  private safeDate(value: unknown): Date {
+    const d = new Date(value as string);
+    return isNaN(d.getTime()) ? new Date() : d;
+  }
+
   constructor(
     @Inject(GPS_REALTIME_REPOSITORY) private readonly realtimeRepo: IGpsRealtimeRepository,
     @Inject(GPS_LOG_REPOSITORY)      private readonly logRepo: IGpsLogRepository,
@@ -42,7 +48,9 @@ export class GpsFlushService {
       batteryPct: p.batteryPct,
       gpsQuality: p.gpsQuality,
       gsmSignalDbm: p.gsmSignalDbm,
-      timestamp: new Date(p.timestamp),
+      timestamp: this.safeDate(p.timestamp),
+      truckCapacity: p.truckCapacity,
+      event: p.event,
     }));
 
     try {

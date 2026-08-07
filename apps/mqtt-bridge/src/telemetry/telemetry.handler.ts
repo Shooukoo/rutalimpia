@@ -13,7 +13,7 @@ export class TelemetryHandler implements OnModuleInit {
 
   constructor(
     @Inject(MQTT_CLIENT) private readonly mqtt: MqttClient,
-    @Inject('NATS_SERVICE') private readonly nats: ClientProxy,
+    @Inject('REDIS_SERVICE') private readonly nats: ClientProxy,
   ) {}
 
   onModuleInit() {

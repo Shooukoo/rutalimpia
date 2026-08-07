@@ -15,6 +15,8 @@ export interface IGpsLog {
   gpsQuality: GpsQuality;
   gsmSignalDbm: number;
   timestamp: Date;
+  truckCapacity?: 'vacio' | 'algo_lleno' | 'medio' | 'lleno';
+  event?: string;
 }
 
 export interface RawPing {
@@ -26,4 +28,6 @@ export interface RawPing {
   gsmSignalDbm: number;
   timestamp: string;   // ISO 8601
   collectionId?: string;
+  truckCapacity?: 'vacio' | 'algo_lleno' | 'medio' | 'lleno';
+  event?: string;
 }

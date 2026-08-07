@@ -1,12 +1,4 @@
 services:
-  nats:
-    image: nats:latest
-    command: -m 8222
-    ports:
-      - "4222:4222"
-      - "8222:8222"
-    restart: unless-stopped
-
   redis:
     image: redis:alpine
     ports:

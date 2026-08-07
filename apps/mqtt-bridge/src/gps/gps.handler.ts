@@ -13,7 +13,7 @@ export class GpsHandler implements OnModuleInit {
 
   constructor(
     @Inject(MQTT_CLIENT) private readonly mqtt: MqttClient,
-    @Inject('NATS_SERVICE') private readonly nats: ClientProxy,
+    @Inject('REDIS_SERVICE') private readonly nats: ClientProxy,
   ) {}
 
   onModuleInit() {
@@ -61,11 +61,13 @@ export class GpsHandler implements OnModuleInit {
       gsmSignalDbm: parsed.gsmSignalDbm as number,
       timestamp: parsed.timestamp as string,
       collectionId: (parsed.collectionId as string) ?? undefined,
+      truckCapacity: (parsed.truckCapacity as any) ?? undefined,
+      event: (parsed.event as string) ?? undefined,
     };
 
     try {
       this.nats.emit(GPS_PATTERNS.PING, dto);
-      this.logger.log(`Forwarded ping for vehicle ${dto.vehicleId} → lat:${dto.lat}, lng:${dto.lng}, batt:${dto.batteryPct}%, gps:${dto.gpsQuality}`);
+      this.logger.log(`Forwarded ping for vehicle ${dto.vehicleId} → lat:${dto.lat}, lng:${dto.lng}, batt:${dto.batteryPct}%, cap:${dto.truckCapacity}, evt:${dto.event}`);
     } catch (err) {
       this.logger.error(`NATS emit failed for vehicle ${dto.vehicleId}`, err);
     }

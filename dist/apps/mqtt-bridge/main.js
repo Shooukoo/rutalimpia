@@ -201,10 +201,12 @@ let GpsHandler = GpsHandler_1 = class GpsHandler {
             gsmSignalDbm: parsed.gsmSignalDbm,
             timestamp: parsed.timestamp,
             collectionId: parsed.collectionId ?? undefined,
+            truckCapacity: parsed.truckCapacity ?? undefined,
+            event: parsed.event ?? undefined,
         };
         try {
             this.nats.emit(contracts_1.GPS_PATTERNS.PING, dto);
-            this.logger.log(`Forwarded ping for vehicle ${dto.vehicleId} → lat:${dto.lat}, lng:${dto.lng}, batt:${dto.batteryPct}%, gps:${dto.gpsQuality}`);
+            this.logger.log(`Forwarded ping for vehicle ${dto.vehicleId} → lat:${dto.lat}, lng:${dto.lng}, batt:${dto.batteryPct}%, cap:${dto.truckCapacity}, evt:${dto.event}`);
         }
         catch (err) {
             this.logger.error(`NATS emit failed for vehicle ${dto.vehicleId}`, err);

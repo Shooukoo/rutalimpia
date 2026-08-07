@@ -8,8 +8,10 @@ import { RecordGpsPingUseCase } from './application/use-cases/record-gps-ping.us
 import { GetLiveGpsUseCase } from './application/use-cases/get-live-gps.use-case';
 import { GetGpsHistoryUseCase } from './application/use-cases/get-gps-history.use-case';
 import { GpsController } from './gps.controller';
+import { AiAnalysisModule } from '../ai-analysis/ai-analysis.module';
 
 @Module({
+  imports: [AiAnalysisModule],
   controllers: [GpsController],
   providers: [
     { provide: GPS_REALTIME_REPOSITORY, useClass: RedisGpsRepository },

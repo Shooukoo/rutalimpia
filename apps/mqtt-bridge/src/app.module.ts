@@ -10,11 +10,11 @@ import { TelemetryHandler } from './telemetry/telemetry.handler';
     ConfigModule.forRoot({ isGlobal: true }),
     ClientsModule.registerAsync([
       {
-        name: 'NATS_SERVICE',
+        name: 'REDIS_SERVICE',
         useFactory: (config: ConfigService) => ({
-          transport: Transport.NATS,
+          transport: Transport.REDIS,
           options: {
-            servers: [config.get<string>('NATS_URL', 'nats://localhost:4222')],
+            url: config.get<string>('REDIS_URL', 'redis://localhost:6379'),
           },
         }),
         inject: [ConfigService],
